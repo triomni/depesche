@@ -16,6 +16,8 @@ export interface ChatStyle {
   readonly bubbleRadius: number;
   readonly tails: boolean;
   readonly messageScale: number;
+  /** Springs and fades. The system's reduced motion setting always wins. */
+  readonly motion: boolean;
   /** Null follows the theme. */
   readonly accent: string | null;
   /** What the Morse wallpaper spells. */
@@ -30,9 +32,10 @@ export const DEFAULT_CHAT_STYLE: ChatStyle = {
   wallpaper: "stationery",
   tint: "theme",
   patternStrength: 50,
-  bubbleRadius: 16,
+  bubbleRadius: 20,
   tails: true,
   messageScale: 100,
+  motion: true,
   accent: null,
   morseText: "depesche",
 };
@@ -42,7 +45,9 @@ export const BUBBLE_RADIUS_RANGE = { min: 4, max: 22 } as const;
 export const MESSAGE_SCALE_RANGE = { min: 85, max: 140 } as const;
 const MORSE_TEXT_MAX_LENGTH = 40;
 
-const STORAGE_KEY = "depesche:chat-style:v1";
+const STORAGE_KEY = "depesche:chat-style:v2";
+/** Kept the old default corners in every saved style, so only the rest carries over. */
+const OLD_STORAGE_KEY = "depesche:chat-style:v1";
 
 const oneOf = <T extends string>(value: unknown, options: ReadonlyArray<T>, fallback: T): T =>
   options.find((option) => option === value) ?? fallback;
@@ -74,6 +79,7 @@ export function parseChatStyle(value: unknown): ChatStyle {
     bubbleRadius: inRange(stored.bubbleRadius, BUBBLE_RADIUS_RANGE, base.bubbleRadius),
     tails: flag(stored.tails, base.tails),
     messageScale: inRange(stored.messageScale, MESSAGE_SCALE_RANGE, base.messageScale),
+    motion: flag(stored.motion, base.motion),
     accent:
       typeof stored.accent === "string" && /^#[0-9a-f]{6}$/i.test(stored.accent)
         ? stored.accent.toLowerCase()
@@ -88,7 +94,10 @@ export function parseChatStyle(value: unknown): ChatStyle {
 function readStoredChatStyle(): ChatStyle {
   if (typeof window === "undefined") return DEFAULT_CHAT_STYLE;
   try {
-    return parseChatStyle(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null"));
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored !== null) return parseChatStyle(JSON.parse(stored));
+    const old: unknown = JSON.parse(window.localStorage.getItem(OLD_STORAGE_KEY) ?? "null");
+    return { ...parseChatStyle(old), bubbleRadius: DEFAULT_CHAT_STYLE.bubbleRadius };
   } catch {
     return DEFAULT_CHAT_STYLE;
   }
@@ -116,6 +125,7 @@ function applyChatStyle(style: ChatStyle): void {
   root.dataset.chatWallpaper = style.wallpaper;
   root.dataset.chatTint = style.tint;
   root.toggleAttribute("data-chat-tails", style.tails);
+  root.toggleAttribute("data-dp-motion", style.motion);
   root.toggleAttribute("data-chat-accent", style.accent !== null);
   const pattern = wallpaperPattern(style.wallpaper, style.morseText);
   const variables: Record<string, string | null> = {
@@ -148,6 +158,9 @@ export function updateChatStyle(patch: Partial<ChatStyle>): void {
     // Storage can be full or blocked; the style still applies until the app closes.
   }
 }
+
+/** The current style, for code that runs outside React. */
+export const readChatStyle = (): ChatStyle => current;
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);

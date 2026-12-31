@@ -34,7 +34,7 @@ export function ChatFolderTabs({
       role="group"
       aria-label={gt`Chat folders`}
       data-dp="folders"
-      className="mt-1.5 flex gap-1 overflow-x-auto border-b border-sidebar-border px-1"
+      className="relative mt-2 flex gap-0.5 overflow-x-auto rounded-full p-0.5"
     >
       {tabs.map((tab) => {
         const selected =
@@ -44,14 +44,15 @@ export function ChatFolderTabs({
             key={tab.key ?? "all"}
             type="button"
             aria-pressed={selected}
+            data-dp="folder"
             onClick={(event) => {
               onSelect(tab.key === null ? [] : [tab.key]);
               event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
             }}
             className={cn(
-              "relative flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-t-md px-2 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+              "relative flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               selected
-                ? "text-primary after:absolute after:inset-x-1.5 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-primary"
+                ? "text-primary"
                 : "text-sidebar-muted-foreground hover:text-sidebar-foreground",
             )}
           >

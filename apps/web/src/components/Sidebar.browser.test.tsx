@@ -25,6 +25,7 @@ import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { updateChatStyle } from "../depesche/chatStyle";
 import { page, userEvent } from "vite-plus/test/browser";
 import { useState } from "react";
 
@@ -107,6 +108,9 @@ function project(id: string): Project {
     scripts: [],
   };
 }
+
+// These cases measure the compact cards; the chat list has its own fixed row.
+updateChatStyle({ list: "cards", folders: false });
 
 describe("sidebar header new thread", () => {
   it.each([

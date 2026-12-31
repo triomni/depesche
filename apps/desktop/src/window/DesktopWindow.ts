@@ -64,7 +64,7 @@ import { holdBackgroundThrottlingOff } from "./backgroundThrottling.ts";
 import { renderHtml } from "../DesktopHtml.ts";
 import connectingTemplate from "./connecting.html?raw";
 
-const WINDOWS_TITLEBAR_HEIGHT = 40;
+const WINDOWS_TITLEBAR_HEIGHT = 56;
 
 class ContextMenuImageCopyError extends Schema.TaggedError<ContextMenuImageCopyError>()(
   "ContextMenuImageCopyError",
@@ -75,7 +75,9 @@ class ContextMenuImageCopyError extends Schema.TaggedError<ContextMenuImageCopyE
   }
 }
 // Match --workspace-topbar-height in apps/web/src/index.css; native macOS buttons stay 14 points at any zoom.
-const WORKSPACE_TOPBAR_HEIGHT = 52;
+const WORKSPACE_TOPBAR_HEIGHT = 56;
+// As far from the floating sidebar's left edge as from its top edge.
+const MACOS_WINDOW_BUTTONS_LEFT = 21;
 const MACOS_WINDOW_BUTTON_RADIUS = 7;
 
 function parseMailtoAddress(rawUrl: string): Option.Option<string> {
@@ -96,7 +98,7 @@ function parseMailtoAddress(rawUrl: string): Option.Option<string> {
 function syncMacosWindowButtons(window: Electron.BrowserWindow): void {
   if (window.isDestroyed() || window.isFullScreen()) return;
   window.setWindowButtonPosition({
-    x: 16,
+    x: MACOS_WINDOW_BUTTONS_LEFT,
     y: Math.round(
       (WORKSPACE_TOPBAR_HEIGHT * window.webContents.getZoomFactor()) / 2 -
         MACOS_WINDOW_BUTTON_RADIUS,
@@ -444,7 +446,7 @@ function getWindowTitleBarOptions(
     return {
       titleBarStyle: "hiddenInset",
       trafficLightPosition: {
-        x: 16,
+        x: MACOS_WINDOW_BUTTONS_LEFT,
         y: WORKSPACE_TOPBAR_HEIGHT / 2 - MACOS_WINDOW_BUTTON_RADIUS,
       },
     };

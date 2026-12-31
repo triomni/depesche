@@ -1,21 +1,54 @@
 import type { CSSProperties, ReactNode } from "react";
 
-// Top and bottom of each circle, deep enough at the bottom for white initials.
+// Light, body and shade of each seal, dark enough in the body for white initials.
 const AVATAR_GRADIENTS = [
-  ["#ff8f6b", "#e5485a"],
-  ["#f7b955", "#d9772b"],
-  ["#8f9bff", "#6350e0"],
-  ["#7fd07a", "#2f9e57"],
-  ["#4fd3cf", "#1691a3"],
-  ["#66bdfa", "#1f7fd6"],
-  ["#e095ee", "#b14bc9"],
+  ["#ff9d7a", "#e8505f", "#b8325f"],
+  ["#ffc765", "#d9772b", "#a94a1f"],
+  ["#a4adff", "#6350e0", "#4531ab"],
+  ["#8edc86", "#2f9458", "#16694a"],
+  ["#5fded4", "#148499", "#0d5b7a"],
+  ["#7cc8ff", "#1f78cc", "#1a4f9c"],
+  ["#eba6f2", "#a947c4", "#742b96"],
+  ["#ff9fc0", "#d1437f", "#96286a"],
 ] as const;
 
-/** The same key always gets the same color, on every device. */
-export function avatarGradient(key: string): readonly [string, string] {
+const hashOf = (key: string) => {
   let hash = 0;
   for (const character of key) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0;
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length]!;
+  // Mixed, so keys that differ in one character still look nothing alike.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  return (hash ^ (hash >>> 16)) >>> 0;
+};
+
+/** The same key always gets the same color, on every device. */
+export function avatarGradient(key: string): readonly [string, string, string] {
+  return AVATAR_GRADIENTS[hashOf(key) % AVATAR_GRADIENTS.length]!;
+}
+
+const rosettes = new Map<number, string>();
+
+/** The engraved rosette of a postage stamp. Its petals and depth come from the key. */
+export function avatarRosette(key: string): string {
+  const seed = Math.floor(hashOf(key) / AVATAR_GRADIENTS.length) % 60;
+  const known = rosettes.get(seed);
+  if (known) return known;
+  const petals = 5 + (seed % 6);
+  const depth = 0.16 + (Math.floor(seed / 6) % 5) * 0.045;
+  const turn = Math.floor(seed / 30) * (Math.PI / petals);
+  const rings = [47, 39, 31].map((radius, ring) => {
+    const steps = petals * 10;
+    const points = Array.from({ length: steps }, (_, step) => {
+      const angle = (step / steps) * Math.PI * 2;
+      const wave = Math.cos(petals * angle + turn + (ring * Math.PI) / 2);
+      const distance = radius * (1 - depth / 2 + (depth / 2) * wave);
+      return `${(50 + distance * Math.cos(angle)).toFixed(1)} ${(50 + distance * Math.sin(angle)).toFixed(1)}`;
+    });
+    return `M${points.join("L")}Z`;
+  });
+  const path = rings.join("");
+  rosettes.set(seed, path);
+  return path;
 }
 
 const segments = (text: string) =>
@@ -24,15 +57,11 @@ const segments = (text: string) =>
     ({ segment }) => segment,
   );
 
-/** Up to two letters: the first of the first two words, as in "wetter-app" → "WA". */
-export function avatarInitials(name: string): string {
-  const words = name
-    .replace(/([\p{Ll}\d])(\p{Lu})/gu, "$1 $2")
-    .split(/[^\p{L}\p{N}\p{Extended_Pictographic}]+/u)
-    .filter(Boolean);
-  return words
+/** The first two letters of a chat's name: "Timer app" becomes "TI". Emoji count as letters. */
+export function avatarLetters(name: string): string {
+  return segments(name)
+    .filter((segment) => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(segment))
     .slice(0, 2)
-    .map((word) => segments(word)[0] ?? "")
     .join("")
     .toLocaleUpperCase();
 }
@@ -40,31 +69,44 @@ export function avatarInitials(name: string): string {
 export function ThreadAvatar({
   colorKey,
   name,
-  size = 50,
+  size = 52,
+  working = false,
   children,
 }: {
   colorKey: string;
   name: string;
   size?: number;
+  /** Draws a ring that travels around the seal; it opens and fades once the work is done. */
+  working?: boolean;
   /** A small badge on the lower edge, where a messenger shows who is online. */
   children?: ReactNode;
 }) {
-  const [from, to] = avatarGradient(colorKey);
+  const [light, body, shade] = avatarGradient(colorKey);
   return (
     <span
       aria-hidden
       data-dp="avatar"
+      data-working={working || undefined}
       style={
         {
           width: size,
           height: size,
           fontSize: Math.round(size * 0.38),
-          "--dp-avatar-from": from,
-          "--dp-avatar-to": to,
+          "--dp-avatar-light": light,
+          "--dp-avatar-body": body,
+          "--dp-avatar-shade": shade,
         } as CSSProperties
       }
     >
-      {avatarInitials(name) || "·"}
+      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" fill="none">
+        <path
+          d={avatarRosette(colorKey)}
+          stroke="currentColor"
+          strokeOpacity={0.26}
+          strokeWidth={1.4}
+        />
+      </svg>
+      <span className="relative">{avatarLetters(name) || "·"}</span>
       {children}
     </span>
   );

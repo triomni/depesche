@@ -2275,7 +2275,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const chatPreview = latestMessage ? messagePreview(latestMessage.text) : "";
   const chatRow = chatsList ? (
     <div className="relative z-10 flex h-17 items-center gap-2.5 px-2">
-      <ThreadAvatar colorKey={threadKey} name={props.projectDisplayName ?? thread.title}>
+      <ThreadAvatar
+        colorKey={threadKey}
+        name={thread.title}
+        working={status === "preparing" || status === "working"}
+      >
         <span className="absolute -right-0.5 -bottom-0.5 grid size-5 place-items-center rounded-full bg-sidebar text-sidebar-foreground shadow-xs">
           {providerIcon}
         </span>

@@ -127,13 +127,15 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
           </div>
         ) : null}
         {row.showAssistantMeta ? (
-          <AssistantMessageMeta
-            className="mt-1.5"
-            projectedItem={row.projectedItem}
-            message={row.message}
-            showCopyButton={row.showAssistantCopyButton}
-            copyStreaming={row.assistantCopyStreaming}
-          />
+          <div data-dp="meta" className="mt-1.5 flex items-end justify-between gap-4">
+            <AssistantMessageMeta
+              projectedItem={row.projectedItem}
+              message={row.message}
+              showCopyButton={row.showAssistantCopyButton}
+              copyStreaming={row.assistantCopyStreaming}
+            />
+            {row.message.streaming ? null : <BubbleStamp at={row.message.updatedAt} />}
+          </div>
         ) : !row.message.streaming ? (
           <BubbleStamp at={row.message.updatedAt} />
         ) : null}

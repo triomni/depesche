@@ -407,6 +407,18 @@ export function ChatStyleSettings() {
         }
       />
       <SettingsRow
+        {...searchable("chat-motion")}
+        devicePreference
+        description={gt`Messages, chats, and menus move into place. Your system's reduced motion setting always wins.`}
+        control={
+          <Switch
+            aria-label={gt`Animations`}
+            checked={style.motion}
+            onCheckedChange={(motion) => updateChatStyle({ motion })}
+          />
+        }
+      />
+      <SettingsRow
         title={gt`Floating sidebar`}
         devicePreference
         description={gt`Set the sidebar off from the window's edge as a rounded panel.`}

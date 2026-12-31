@@ -17,8 +17,8 @@
   <path d="M-60 306C113 252 223 298 367 272S553 242 707 280" stroke="url(#silk)" stroke-width="86" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-60 266C113 212 223 258 367 232S553 202 707 240" stroke="#F5F5F5" stroke-width="0.8" fill="none" opacity="0.42" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Mark from apps/web/src/components/T3Wordmark.tsx. -->
-  <svg x="32" y="20" width="24" height="24" viewBox="0 0 24 24" fill="#303034">
-    <path fill-rule="evenodd" d="M7 3h10a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-6.2l-4.5 3.1A.8.8 0 0 1 5 21.4V18.6A5 5 0 0 1 2 14V8a5 5 0 0 1 5-5Zm-.2 6.6a1.4 1.4 0 0 0 0 2.8h3.6a1.4 1.4 0 0 0 0-2.8H6.8Zm7.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Zm4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/>
+  <svg x="32" y="20" width="24" height="24" viewBox="56 56 144 144" fill="#303034">
+    <path d="M56 91 106 63V91L80 106V150L106 165V193L56 165ZM200 91 150 63V91L176 106V150L150 165V193L200 165ZM116 116H140V140H116Z"/>
   </svg>
   <text x="320" y="104" fill="#303034" font-family="Helvetica" font-size="23" font-weight="700" text-anchor="middle">Drag Depesche into Applications.</text>
   <path d="M270 204Q320 179 370 204M358 190L370 204L351 209" stroke="#505057" stroke-width="2.2" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>

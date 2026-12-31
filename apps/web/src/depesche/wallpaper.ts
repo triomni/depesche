@@ -104,22 +104,27 @@ function paint(width: number, height: number, body: string): WallpaperPattern {
 }
 
 function stationery(): WallpaperPattern {
-  const columns = 6;
-  const rows = 6;
-  const cell = 74;
+  // Both counts share no factor with the drawings' step, so equal ones never line up.
+  const columns = 9;
+  const rows = 8;
+  const cell = 54;
+  const width = columns * cell;
   let body = "";
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
-      // Steps of 5 and 7 through 12 drawings keep equal ones apart in every direction.
+      const mix = column * 47 + row * 83;
       const doodle = DOODLES[(column * 5 + row * 7) % DOODLES.length];
-      const angle = ((column * 47 + row * 83) % 50) - 25;
-      const scale = 0.78 + ((column * 3 + row * 5) % 4) * 0.07;
-      const x = column * cell + (row % 2 === 0 ? 10 : 26);
-      const y = row * cell + 12;
-      body += `<path transform="translate(${x} ${y}) rotate(${angle} 24 24) scale(${scale.toFixed(2)})" d="${doodle}"/>`;
+      const angle = (mix % 64) - 32;
+      const scale = 0.56 + (mix % 5) * 0.055;
+      const x = column * cell + (row % 2) * (cell / 2) + ((mix * 7) % 11);
+      const y = row * cell + ((mix * 5) % 13);
+      const turn = `rotate(${angle} 24 24) scale(${scale.toFixed(2)})`;
+      // Drawn again on the other side where it crosses the tile's edge.
+      for (const wrapped of x + cell > width ? [x, x - width] : [x])
+        body += `<path transform="translate(${wrapped} ${y}) ${turn}" d="${doodle}"/>`;
     }
   }
-  return paint(columns * cell + 16, rows * cell, body);
+  return paint(width, rows * cell + 12, body);
 }
 
 function morse(text: string): WallpaperPattern | null {

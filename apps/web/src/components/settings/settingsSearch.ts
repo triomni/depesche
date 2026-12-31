@@ -427,6 +427,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("projects sidebar tabs folders")],
   },
   {
+    id: "chat-motion",
+    title: msg("Animations"),
+    to: "/settings/appearance",
+    searchTerms: [msg("motion spring fade effects")],
+  },
+  {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
     title: msg("Glass opacity"),

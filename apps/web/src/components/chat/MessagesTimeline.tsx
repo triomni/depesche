@@ -1,4 +1,5 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
+import { useRowArrival } from "../../depesche/motion";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -2147,9 +2148,15 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   const isExpandedToolGroupHeader =
     (row.kind === "work-toggle" || row.kind === "work-live" || row.kind === "thinking") &&
     row.expanded === true;
+  const arrivalRef = useRowArrival(
+    row.id,
+    row.kind === "message" ? row.message.createdAt : "createdAt" in row ? row.createdAt : null,
+    row.kind === "message" && row.message.role === "user",
+  );
 
   return (
     <div
+      ref={arrivalRef}
       className={cn(
         isWorkLogRow || isWorkLogEvent
           ? undefined

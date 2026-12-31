@@ -1,3 +1,5 @@
+import { listMotionTiming } from "../depesche/motion";
+
 const motionTiming = { duration: 150, easing: "ease-out" };
 const rowTravel = (height: number) => Math.min(height, 40);
 // Fades clone removed rows and animate clones and entries; intervening layout reads force reflows.
@@ -142,7 +144,7 @@ export function createSidebarListMotion(parent: HTMLUListElement) {
     if (offset === 0 && !entry) return;
     const animation = node.animate(
       [{ transform: `translateY(${offset}px)` }, { transform: "translateY(0px)" }],
-      motionTiming,
+      listMotionTiming(),
     );
     running.set(node, { animation, offset });
     animation.addEventListener(
@@ -275,7 +277,7 @@ export function createSidebarListMotion(parent: HTMLUListElement) {
                   { opacity: 0, transform: `translateY(${travel}px)` },
                   { opacity: 1, transform: "translateY(0px)" },
                 ],
-                motionTiming,
+                listMotionTiming(),
               );
               entering.set(node, { animation, travel });
               animation.addEventListener(
