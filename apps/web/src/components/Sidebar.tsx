@@ -279,6 +279,7 @@ import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { useChatStyle } from "../depesche/chatStyle";
+import { followOpenChat } from "../depesche/motion";
 import { CustomizationSlot } from "~/depesche/customizations/CustomizationHost";
 import {
   latestCustomizationThread,
@@ -2134,7 +2135,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const attachTreeRef = (node: HTMLUListElement) => {
     const detachMotion = attachListMotionRef(node);
     const detachTree = attachSidebarTree(node);
+    const detachHighlight = followOpenChat(node);
     return () => {
+      detachHighlight();
       detachTree?.();
       detachMotion();
     };
@@ -3950,7 +3953,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             <DepescheChatRow
               thread={customizationThread}
               active={customizationChatActive}
-              tall={chatStyle.list === "chats"}
+              tall={chatStyle.list === "chats" && chatStyle.look === "bubbles"}
               onOpen={() => {
                 if (customizationThread === null) {
                   if (isMobile) setOpenMobile(false);

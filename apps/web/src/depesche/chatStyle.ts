@@ -4,9 +4,9 @@ import { wallpaperPattern } from "./wallpaper";
 
 /** How the chat window looks. Stored per device, like the theme. */
 export interface ChatStyle {
-  /** Bubbles on a wallpaper, or plain text on the canvas. */
-  readonly look: "bubbles" | "minimal";
-  /** Large avatar rows with a message preview, or the denser project cards. */
+  /** The mode: bubbles on a wallpaper, or a clean sheet without decoration. */
+  readonly look: "bubbles" | "clean";
+  /** Rows with a message preview, or the denser project cards. */
   readonly list: "chats" | "cards";
   readonly floatingPanel: boolean;
   readonly folders: boolean;
@@ -65,7 +65,8 @@ export function parseChatStyle(value: unknown): ChatStyle {
   >;
   const base = DEFAULT_CHAT_STYLE;
   return {
-    look: oneOf(stored.look, ["bubbles", "minimal"], base.look),
+    // Up to 0.1.20 the look without bubbles was called "minimal".
+    look: stored.look === "minimal" ? "clean" : oneOf(stored.look, ["bubbles", "clean"], base.look),
     list: oneOf(stored.list, ["chats", "cards"], base.list),
     floatingPanel: flag(stored.floatingPanel, base.floatingPanel),
     folders: flag(stored.folders, base.folders),
@@ -132,6 +133,7 @@ function applyChatStyle(style: ChatStyle): void {
     "--dp-pattern-light": pattern && `url("${pattern.light}")`,
     "--dp-pattern-dark": pattern && `url("${pattern.dark}")`,
     "--dp-pattern-size": pattern && `${pattern.width}px ${pattern.height}px`,
+    "--dp-pattern-height": pattern && `${pattern.height}px`,
     "--dp-pattern-opacity": `${style.patternStrength}%`,
     "--dp-bubble-radius": `${style.bubbleRadius}px`,
     "--dp-message-scale": `${style.messageScale / 100}`,

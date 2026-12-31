@@ -1,12 +1,16 @@
 import { useGT } from "gt-react";
 
 import { cn } from "~/lib/utils";
+import { followSelection } from "./motion";
 
 export interface ChatFolder {
   readonly key: string;
   readonly label: string;
   readonly unread: number;
 }
+
+const followFolder = (tabs: HTMLElement | null) =>
+  tabs ? followSelection(tabs, "[aria-pressed=true]") : undefined;
 
 /** Projects as chat folders. The first tab shows every chat. */
 export function ChatFolderTabs({
@@ -31,6 +35,7 @@ export function ChatFolderTabs({
   ];
   return (
     <div
+      ref={followFolder}
       role="group"
       aria-label={gt`Chat folders`}
       data-dp="folders"

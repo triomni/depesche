@@ -2176,6 +2176,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   }
 
   const chatsList = chatStyle.list === "chats";
+  const cleanList = chatsList && chatStyle.look === "clean";
   const cardStatusSlot = sortable?.isDragging ? (
     dragDestination
   ) : (
@@ -2200,9 +2201,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           "flex items-center self-center justify-self-end tabular-nums text-secondary-label",
         )}
       >
-        {statusInSlot && statusNode !== null ? (
+        {statusInSlot && statusNode !== null && !chatsList ? (
           statusNode
-        ) : timeInStatusSlot && !chatsList ? (
+        ) : timeInStatusSlot || chatsList ? (
           <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
         ) : null}
       </span>
@@ -2263,7 +2264,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               }
             >
               <CheckIcon className="size-3.5" />
-              <T>Settle</T>
+              {chatsList ? null : <T>Settle</T>}
             </SharedTooltipTrigger>
           ) : null}
         </span>
@@ -2273,7 +2274,67 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   );
   const latestMessage = thread.latestMessage;
   const chatPreview = latestMessage ? messagePreview(latestMessage.text) : "";
-  const chatRow = chatsList ? (
+  // Beside the time, not in the middle of the row: a click there must open the chat, not settle it.
+  // The unread dot already says "done".
+  const chatStatus =
+    statusNode === null || topStatus?.icon === "done" ? null : (
+      <span data-dp="chat-status" className="flex shrink-0 items-center">
+        {statusNode}
+      </span>
+    );
+  const rowBadges = (
+    <>
+      {hostPressureIcon}
+      {runningTerminalIds.length > 0 ? terminalStatusIcon : null}
+      {subagentsBadge}
+      {prBadge}
+      {issueBadge}
+      {pinIndicator}
+    </>
+  );
+  const chatRow = cleanList ? (
+    <div className="relative z-10 grid h-12 grid-cols-[0.5rem_minmax(0,1fr)] items-center gap-x-2 px-2">
+      <span
+        aria-hidden
+        data-dp="marker"
+        data-state={
+          status === "preparing" || status === "working"
+            ? "working"
+            : isUnread
+              ? "unread"
+              : undefined
+        }
+      />
+      <div className="min-w-0">
+        <div className="flex h-5 min-w-0 items-center gap-1.5">
+          <span
+            data-dp="chat-title"
+            className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-clip"
+          >
+            {draftIndicator}
+            {title}
+            {isRegeneratingTitle ? (
+              <span role="status" className="sr-only">
+                <T>Regenerating title</T>
+              </span>
+            ) : null}
+          </span>
+          {cardStatusSlot}
+          {props.sweepAction !== null ? dragDestination : null}
+        </div>
+        <div className="flex h-5 min-w-0 items-center gap-1.5 text-xs text-secondary-label">
+          <span className="max-w-1/2 shrink-0 truncate" dir="auto">
+            {props.projectDisplayName}
+          </span>
+          <span data-dp="chat-preview" className="min-w-0 flex-1 truncate opacity-75" dir="auto">
+            {chatPreview}
+          </span>
+          <span className="flex h-5 shrink-0 items-center gap-1">{rowBadges}</span>
+          {chatStatus}
+        </div>
+      </div>
+    </div>
+  ) : chatsList ? (
     <div className="relative z-10 flex h-17 items-center gap-2.5 px-2">
       <ThreadAvatar
         colorKey={threadKey}
@@ -2298,9 +2359,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             ) : null}
           </span>
-          <span className="shrink-0 text-xs text-secondary-label tabular-nums">
-            <RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />
-          </span>
+          {cardStatusSlot}
           {props.sweepAction !== null ? dragDestination : null}
         </div>
         <div className="flex h-4 min-w-0 items-center gap-1.5 text-xs">
@@ -2311,7 +2370,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           >
             {props.projectDisplayName}
           </span>
-          {cardStatusSlot}
+          {chatStatus}
         </div>
         <div className="flex h-5 min-w-0 items-center gap-1.5 text-xs">
           <span className="min-w-0 flex-1">
@@ -2337,21 +2396,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             </span>
           </span>
           <span className="flex h-5 shrink-0 items-center gap-1">
-            {hostPressureIcon}
-            {runningTerminalIds.length > 0 ? terminalStatusIcon : null}
-            {subagentsBadge}
-            {prBadge}
-            {issueBadge}
-            {pinIndicator}
-            {isUnread ? (
-              <span className="grid size-4.5 place-items-center rounded-full bg-primary">
-                <span className="size-1.5 rounded-full bg-primary-foreground" />
-              </span>
-            ) : null}
+            {rowBadges}
+            {isUnread ? <span className="mx-1 size-2 rounded-full bg-primary" /> : null}
           </span>
         </div>
       </div>
-      <span aria-hidden data-dp="chat-sep" />
     </div>
   ) : null;
 
@@ -2370,7 +2419,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       style={{
         ...sortableRootProps.style,
-        containIntrinsicSize: `auto ${chatsList ? "4.25rem" : cardHeight}`,
+        containIntrinsicSize: `auto ${cleanList ? "3rem" : chatsList ? "4.25rem" : cardHeight}`,
       }}
     >
       <ThreadHoverCardTrigger

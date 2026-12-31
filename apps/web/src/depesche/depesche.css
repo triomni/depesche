@@ -14,10 +14,7 @@ html[data-chat-accent] {
 /* -- Wallpaper ----------------------------------------------------------- */
 
 html {
-  --dp-wall-base: var(--background);
-  --dp-wall-1: transparent;
-  --dp-wall-2: transparent;
-  --dp-wall-3: transparent;
+  --dp-paper: var(--background);
   --dp-incoming: var(--card);
   --dp-incoming-foreground: var(--foreground);
   --dp-pattern: var(--dp-pattern-light, none);
@@ -33,107 +30,45 @@ html.dark {
   --dp-pattern-ink: calc(var(--dp-pattern-opacity) * 0.11);
 }
 
+/* The paper is one flat color; the drawing on it is the only decoration. */
 html:not(.dark) {
-  --dp-wall-base: #d9e6f0;
-  --dp-wall-1: #bcd8ee;
-  --dp-wall-2: #dfe8d8;
-  --dp-wall-3: #cfdcf3;
+  --dp-paper: color-mix(in oklab, var(--primary) 15%, #e2e7ea);
 }
 html.dark {
-  --dp-wall-base: color-mix(in oklab, var(--background) 94%, black);
-  --dp-wall-1: color-mix(in oklab, var(--primary) 24%, transparent);
-  --dp-wall-2: #1f7f8a33;
-  --dp-wall-3: #4a55b833;
+  --dp-paper: color-mix(in oklab, var(--background) 90%, black);
 }
 html:not(.dark):is(
     [data-chat-tint="meadow"],
     [data-chat-tint="theme"][data-theme-id="depesche-classic"]
   ) {
-  --dp-wall-base: #c5d8a4;
-  --dp-wall-1: #dbddbb;
-  --dp-wall-2: #88b884;
-  --dp-wall-3: #d5d88d;
+  --dp-paper: #c9d6b2;
 }
 html:not(.dark)[data-chat-tint="lagoon"] {
-  --dp-wall-base: #a9d6dc;
-  --dp-wall-1: #c8e9df;
-  --dp-wall-2: #83bcd8;
-  --dp-wall-3: #b4d9f0;
+  --dp-paper: #bbd9d9;
 }
 html:not(.dark)[data-chat-tint="dusk"] {
-  --dp-wall-base: #cfc2e6;
-  --dp-wall-1: #e8cfe4;
-  --dp-wall-2: #aab4ea;
-  --dp-wall-3: #d5c4f2;
+  --dp-paper: #d3cbe3;
 }
 html:not(.dark)[data-chat-tint="peach"] {
-  --dp-wall-base: #f3d3bd;
-  --dp-wall-1: #f8e2c4;
-  --dp-wall-2: #eeb5b1;
-  --dp-wall-3: #f6cfae;
+  --dp-paper: #eed7c6;
 }
 html:not(.dark)[data-chat-tint="graphite"] {
-  --dp-wall-base: #dcdfe2;
-  --dp-wall-1: #eceef0;
-  --dp-wall-2: #c9ced3;
-  --dp-wall-3: #e3e6e9;
+  --dp-paper: #dadddf;
 }
 html.dark[data-chat-tint="meadow"] {
-  --dp-wall-1: #2f6a3c66;
-  --dp-wall-2: #58743a40;
-  --dp-wall-3: #1f5b4a55;
+  --dp-paper: #121b14;
 }
 html.dark[data-chat-tint="lagoon"] {
-  --dp-wall-1: #1d6f7a66;
-  --dp-wall-2: #1f5f9444;
-  --dp-wall-3: #17807455;
+  --dp-paper: #0d1b1e;
 }
 html.dark[data-chat-tint="dusk"] {
-  --dp-wall-1: #6a439066;
-  --dp-wall-2: #3b4aa050;
-  --dp-wall-3: #8a3f7a44;
+  --dp-paper: #181423;
 }
 html.dark[data-chat-tint="peach"] {
-  --dp-wall-1: #96553566;
-  --dp-wall-2: #8a3b4544;
-  --dp-wall-3: #92703a44;
+  --dp-paper: #201712;
 }
 html.dark[data-chat-tint="graphite"] {
-  --dp-wall-1: #ffffff0d;
-  --dp-wall-2: transparent;
-  --dp-wall-3: #ffffff08;
-}
-
-/* Not inherited: a moving value would otherwise restyle the whole page on every frame. */
-@property --dp-x1 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 12%;
-}
-@property --dp-y1 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 8%;
-}
-@property --dp-x2 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 92%;
-}
-@property --dp-y2 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 40%;
-}
-@property --dp-x3 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 30%;
-}
-@property --dp-y3 {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
+  --dp-paper: #141516;
 }
 
 /* One wallpaper behind the whole window, so the panel, title and composer all float on it. */
@@ -141,53 +76,30 @@ html[data-chat-look="bubbles"] :is([data-slot="sidebar-wrapper"], [data-chat-sty
   position: relative;
   isolation: isolate;
 }
-html[data-chat-look="bubbles"]
-  :is([data-slot="sidebar-wrapper"], [data-chat-style-preview])::before,
+html[data-chat-look="bubbles"] :is([data-slot="sidebar-wrapper"], [data-chat-style-preview]),
+[data-dp="mode-paper"] {
+  background: var(--dp-paper);
+}
+/* One step taller than the window: each sent message feeds the paper on by that step. */
 html[data-chat-look="bubbles"]
   :is([data-slot="sidebar-wrapper"], [data-chat-style-preview])::after {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: calc(var(--dp-pattern-height, 0px) / -4) 0 0;
   z-index: -1;
   pointer-events: none;
-}
-html[data-chat-look="bubbles"]
-  :is([data-slot="sidebar-wrapper"], [data-chat-style-preview])::before {
-  background:
-    radial-gradient(75% 65% at var(--dp-x1) var(--dp-y1), var(--dp-wall-1), transparent 72%),
-    radial-gradient(70% 70% at var(--dp-x2) var(--dp-y2), var(--dp-wall-2), transparent 72%),
-    radial-gradient(85% 60% at var(--dp-x3) var(--dp-y3), var(--dp-wall-3), transparent 72%),
-    var(--dp-wall-base);
-}
-html[data-chat-look="bubbles"]
-  :is([data-slot="sidebar-wrapper"], [data-chat-style-preview])::after {
   background-image: var(--dp-pattern);
   background-size: var(--dp-pattern-size);
   opacity: var(--dp-pattern-ink);
 }
-html[data-dp-phase="1"] [data-slot="sidebar-wrapper"]::before {
-  --dp-x1: 78%;
-  --dp-y1: 4%;
-  --dp-x2: 70%;
-  --dp-y2: 92%;
-  --dp-x3: 8%;
-  --dp-y3: 62%;
+html[data-dp-phase="1"] [data-slot="sidebar-wrapper"]::after {
+  background-position-y: calc(var(--dp-pattern-height, 0px) / -4);
 }
-html[data-dp-phase="2"] [data-slot="sidebar-wrapper"]::before {
-  --dp-x1: 90%;
-  --dp-y1: 78%;
-  --dp-x2: 18%;
-  --dp-y2: 88%;
-  --dp-x3: 46%;
-  --dp-y3: 6%;
+html[data-dp-phase="2"] [data-slot="sidebar-wrapper"]::after {
+  background-position-y: calc(var(--dp-pattern-height, 0px) / -2);
 }
-html[data-dp-phase="3"] [data-slot="sidebar-wrapper"]::before {
-  --dp-x1: 26%;
-  --dp-y1: 92%;
-  --dp-x2: 22%;
-  --dp-y2: 12%;
-  --dp-x3: 96%;
-  --dp-y3: 46%;
+html[data-dp-phase="3"] [data-slot="sidebar-wrapper"]::after {
+  background-position-y: calc(var(--dp-pattern-height, 0px) * -0.75);
 }
 
 html[data-chat-look="bubbles"] [data-slot="sidebar-inset"]:has(> [data-dp-chat-root]),
@@ -199,10 +111,21 @@ html[data-chat-look="bubbles"] [data-dp-chat-root] [data-chat-header] {
 /* Pages without a chat are one sheet on the same wallpaper. */
 @media (width >= 48rem) {
   html[data-chat-look="bubbles"] [data-slot="sidebar-inset"]:not(:has(> [data-dp-chat-root])) {
+    height: calc(100dvh - 1rem);
+    min-height: 0;
     margin: 0.5rem 0.5rem 0.5rem 0;
     border-radius: var(--dp-corner, 1.25rem);
     overflow: clip;
     box-shadow: var(--dp-float);
+  }
+  /* The sidebar brings the gap on that side; without one the page keeps it itself. */
+  html[data-chat-look="bubbles"]
+    :is(
+      [data-slot="sidebar-wrapper"]:not(:has([data-app-sidebar])),
+      [data-sidebar-state="collapsed"]
+    )
+    [data-slot="sidebar-inset"]:not(:has(> [data-dp-chat-root])) {
+    margin-inline-start: 0.5rem;
   }
 }
 
@@ -320,7 +243,6 @@ html[data-chat-look="bubbles"] [data-dp-chat-root] [data-panel-layout-controls] 
     [data-panel-layout-controls] {
     background: none;
     box-shadow: none;
-    backdrop-filter: none;
   }
   html[data-chat-look="bubbles"]:not(.wco)
     [data-chat-header]
@@ -345,10 +267,7 @@ html[data-chat-look="bubbles"] [data-dp-chat-root] [data-panel-layout-controls] 
 
 html {
   --dp-brand: #278bcd;
-  --dp-float:
-    0 0 0 1px rgb(20 50 80 / 5%), 0 1px 2px rgb(20 50 80 / 6%),
-    0 12px 32px -12px rgb(20 50 80 / 20%);
-  --dp-glass: color-mix(in oklab, var(--dp-incoming) 82%, transparent);
+  --dp-float: 0 0 0 1px rgb(20 50 80 / 7%), 0 1px 3px rgb(20 50 80 / 10%);
   --dp-spring: linear(
     0,
     0.032,
@@ -430,9 +349,7 @@ html {
   --dp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 html.dark {
-  --dp-float:
-    inset 0 0 0 1px rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 30%),
-    0 16px 36px -14px rgb(0 0 0 / 65%);
+  --dp-float: inset 0 0 0 1px rgb(255 255 255 / 6%), 0 1px 3px rgb(0 0 0 / 40%);
 }
 
 html[data-chat-look="bubbles"] [data-variant="floating"] [data-slot="sidebar-inner"] {
@@ -445,17 +362,15 @@ html[data-chat-look="bubbles"] [data-variant="floating"] [data-slot="sidebar-inn
 html[data-chat-look="bubbles"] [data-dp="title"] {
   flex: 0 1 auto;
   padding-inline-end: 1rem;
-  background: var(--dp-glass);
+  background: var(--dp-incoming);
   box-shadow: var(--dp-float);
-  backdrop-filter: blur(16px) saturate(1.4);
 }
 html[data-chat-look="bubbles"] [data-dp="title"]:not(:has([data-dp="avatar"])) {
   padding-inline-start: 1rem;
 }
 html[data-chat-look="bubbles"] [data-dp-chat-root] [data-panel-layout-controls] {
-  background: var(--dp-glass);
+  background: var(--dp-incoming);
   box-shadow: var(--dp-float);
-  backdrop-filter: blur(16px) saturate(1.4);
 }
 
 html[data-chat-look="bubbles"] [data-slot="composer-shell"]::before,
@@ -464,12 +379,17 @@ html[data-chat-look="bubbles"]
   :is([data-slot="composer-host"], [data-slot="composer-host"] .rounded-2xl) {
   border-radius: var(--dp-corner, 1.25rem);
 }
-html[data-chat-look="bubbles"] [data-slot="composer-host"] {
+/* A question above the composer brings its own surface, so the shadow moves to the box below it. */
+html[data-chat-look="bubbles"]
+  [data-slot="composer-shell"]:not(:has([data-composer-banner-surface="attached"]))
+  [data-slot="composer-host"] {
   box-shadow: var(--dp-float);
 }
-html[data-chat-look="bubbles"] [data-slot="composer-host"]:focus-within {
+html[data-chat-look="bubbles"]
+  [data-slot="composer-shell"]:not(:has([data-composer-banner-surface="attached"]))
+  [data-slot="composer-host"]:focus-within {
   box-shadow:
-    0 0 0 4px color-mix(in oklab, var(--primary) 9%, transparent),
+    0 0 0 1.5px color-mix(in oklab, var(--primary) 55%, transparent),
     var(--dp-float);
 }
 
@@ -486,6 +406,18 @@ html[data-chat-look="bubbles"]
 /* The composer ends level with the sidebar. */
 html[data-chat-look="bubbles"] [data-dp="composer-gap"] {
   height: calc(env(safe-area-inset-bottom) + var(--dp-gap));
+}
+
+/* Messages end behind the composer instead of peeking out below it. */
+html[data-chat-look="bubbles"] [data-chat-canvas] .messages-timeline-scroll.topbar-scroll-fade {
+  mask-position:
+    top,
+    0 var(--workspace-titlebar-scroll-fade-height),
+    right;
+  mask-size:
+    100% calc(var(--workspace-titlebar-scroll-fade-height) + 1px),
+    100% calc(100% - var(--workspace-titlebar-scroll-fade-height) - 2rem),
+    var(--app-scrollbar-width) 100%;
 }
 
 /* On the wallpaper, the row under the composer is a card of its own. */
@@ -507,16 +439,12 @@ html[data-chat-look="bubbles"] [data-dp-bubble] {
   border-radius: var(--dp-bubble-radius);
   color: var(--dp-incoming-foreground);
   background: var(--dp-incoming);
-  box-shadow:
-    0 1px 1px rgb(20 50 80 / 8%),
-    0 3px 10px -4px rgb(20 50 80 / 16%);
+  box-shadow: 0 1px 1.5px rgb(20 50 80 / 14%);
 }
 html[data-chat-look="bubbles"] [data-user-message-bubble].bg-message {
   border-radius: var(--dp-bubble-radius);
   padding: 0.5rem 0.75rem;
-  box-shadow:
-    0 1px 1px rgb(20 50 80 / 8%),
-    0 3px 10px -4px rgb(20 50 80 / 16%);
+  box-shadow: 0 1px 1.5px rgb(20 50 80 / 14%);
 }
 html[data-chat-look="bubbles"] :is([data-dp-bubble], [data-user-message-bubble]) {
   font-size: calc(1em * var(--dp-message-scale));
@@ -615,7 +543,7 @@ html[data-chat-look="bubbles"]
   padding: 0.125rem 0.625rem;
   border-width: 0;
   border-radius: var(--dp-corner, 1.25rem);
-  background: color-mix(in oklab, var(--dp-incoming) 72%, transparent);
+  background: color-mix(in oklab, var(--dp-incoming) 78%, transparent);
 }
 
 /* -- Chat list ----------------------------------------------------------- */
@@ -654,13 +582,7 @@ html[data-chat-look="bubbles"] [data-dp="meta"] > :first-child > p {
   color: #ffffff;
   font-weight: 600;
   letter-spacing: 0.01em;
-  background:
-    radial-gradient(90% 80% at 30% 12%, var(--dp-avatar-light), transparent 70%),
-    linear-gradient(160deg, var(--dp-avatar-body) 35%, var(--dp-avatar-shade));
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 35%),
-    inset 0 -2px 5px rgb(0 0 0 / 12%);
-  text-shadow: 0 1px 2px rgb(0 0 0 / 22%);
+  background: var(--dp-avatar-ink);
 }
 /* The ring an agent draws around its chat while it works. */
 [data-dp="avatar"]::after {
@@ -687,14 +609,14 @@ html[data-chat-look="bubbles"] [data-dp="meta"] > :first-child > p {
 html[data-chat-list="chats"] [data-dp-chat-row] {
   border-radius: var(--dp-corner, 1.25rem);
 }
-html[data-chat-list="chats"] [data-dp-chat-row].bg-sidebar-row-active {
+html[data-chat-look="bubbles"][data-chat-list="chats"] [data-dp-chat-row].bg-sidebar-row-active {
   --dp-on-active: #ffffff;
   --dp-ring: #ffffff;
   box-shadow: none;
   background: transparent;
   color: var(--dp-on-active);
 }
-html[data-chat-list="chats"]
+html[data-chat-look="bubbles"][data-chat-list="chats"]
   [data-dp-chat-row].bg-sidebar-row-active
   :is(
     [data-dp="chat-title"] *,
@@ -702,46 +624,73 @@ html[data-chat-list="chats"]
     [data-dp="chat-preview"] *,
     [data-dp="chat-sender"],
     .text-secondary-label,
+    [data-dp="chat-status"] *,
     .group\/sidebar-status-slot *
   ) {
   color: color-mix(in oklab, var(--dp-on-active) 92%, transparent);
 }
 /* Status colors are picked for the panel, not for the accent behind the open chat. */
-html[data-chat-list="chats"]
+html[data-chat-look="bubbles"][data-chat-list="chats"]
   [data-dp-chat-row].bg-sidebar-row-active
-  .group\/sidebar-status-slot
+  :is([data-dp="chat-status"], .group\/sidebar-status-slot)
   :is(span, svg) {
   color: inherit;
 }
 /* The compact cards keep their own text colors, so they get a tint instead of the solid accent. */
-html:is([data-theme-id="depesche"], [data-theme-id="depesche-classic"]):not(
-    [data-chat-list="chats"]
-  )
+html[data-chat-look="bubbles"]:is(
+    [data-theme-id="depesche"],
+    [data-theme-id="depesche-classic"]
+  ):not([data-chat-list="chats"])
   [data-app-sidebar]
   .bg-sidebar-row-active {
   background-color: color-mix(in oklab, var(--primary) 15%, var(--sidebar));
 }
 
-/* One highlight for the whole list: it travels to the chat that opens. */
-html[data-chat-list="chats"] li:has(> [data-dp-chat-row].bg-sidebar-row-active) {
-  anchor-name: --dp-open-chat;
+/* One highlight for the whole list: it travels to the chat that opens. motion.tsx measures where
+   that is. Not inherited, so a new place never restyles the rows. */
+@property --dp-sel-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
 }
-html[data-chat-list="chats"] [data-dp="chat-list"]::before {
+@property --dp-sel-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dp-sel-w {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dp-sel-h {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+html[data-chat-list="chats"] [data-dp="chat-list"]::before,
+[data-dp="folders"]::before {
+  --dp-sel-x: inherit;
+  --dp-sel-y: inherit;
+  --dp-sel-w: inherit;
+  --dp-sel-h: inherit;
   content: "";
   position: absolute;
-  position-anchor: --dp-open-chat;
-  inset-inline-start: anchor(start, 0px);
-  top: calc(anchor(top, 0px) + 0.125rem);
-  width: anchor-size(width, 0px);
-  height: calc(anchor-size(height, 0.25rem) - 0.25rem);
-  border-radius: var(--dp-corner, 1.25rem);
+  top: 0;
+  left: 0;
+  width: var(--dp-sel-w);
+  opacity: 0;
   pointer-events: none;
-  background: linear-gradient(
-    170deg,
-    color-mix(in oklab, var(--sidebar-row-active) 94%, white),
-    color-mix(in oklab, var(--sidebar-row-active) 88%, black)
-  );
-  box-shadow: 0 6px 16px -8px var(--sidebar-row-active);
+}
+html[data-chat-list="chats"] [data-dp="chat-list"][data-dp-selected]::before,
+[data-dp="folders"][data-dp-selected]::before {
+  opacity: 1;
+}
+html[data-chat-list="chats"] [data-dp="chat-list"]::before {
+  height: calc(var(--dp-sel-h) - 0.25rem);
+  translate: var(--dp-sel-x) calc(var(--dp-sel-y) + 0.125rem);
+  border-radius: var(--dp-corner, 1.25rem);
+  background: var(--sidebar-row-active);
 }
 
 /* The rows carry 2px of their own above and below. */
@@ -754,16 +703,6 @@ html[data-chat-list="chats"] [data-dp="chat-list"] > [data-testid$="-header"] {
   margin-inline: 0.25rem;
 }
 
-[data-dp="chat-sep"] {
-  display: none;
-  position: absolute;
-  inset-inline: 4.375rem 0.5rem;
-  bottom: -0.125rem;
-  height: 1px;
-  background: var(--sidebar-border);
-  opacity: 0.7;
-}
-
 /* -- Folder tabs --------------------------------------------------------- */
 
 [data-dp="folders"] {
@@ -773,35 +712,59 @@ html[data-chat-list="chats"] [data-dp="chat-list"] > [data-testid$="-header"] {
   display: none;
 }
 
+/* Tabs past the edge fade out. Without any there is no timeline, and so no fade. */
+@property --dp-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dp-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes dp-tab-fade {
+  0% {
+    --dp-fade-start: 0px;
+    --dp-fade-end: 2.5rem;
+  }
+  12%,
+  88% {
+    --dp-fade-start: 2.5rem;
+    --dp-fade-end: 2.5rem;
+  }
+  100% {
+    --dp-fade-start: 2.5rem;
+    --dp-fade-end: 0px;
+  }
+}
 [data-dp="folders"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--dp-fade-start),
+    #000 calc(100% - var(--dp-fade-end)),
+    transparent
+  );
+  animation: dp-tab-fade linear both;
+  animation-timeline: scroll(self inline);
   background: color-mix(in oklab, var(--sidebar-control-surface) 70%, transparent);
 }
-[data-dp="folder"][aria-pressed="true"] {
-  anchor-name: --dp-folder;
-}
 [data-dp="folders"]::before {
-  content: "";
-  position: absolute;
-  position-anchor: --dp-folder;
-  left: anchor(left, 0px);
-  top: anchor(top, 0px);
-  width: anchor-size(width, 0px);
-  height: anchor-size(height, 0px);
+  height: var(--dp-sel-h);
+  translate: var(--dp-sel-x) var(--dp-sel-y);
   border-radius: 9999px;
   background: var(--sidebar);
-  box-shadow: 0 1px 3px rgb(20 50 80 / 16%);
+  box-shadow: 0 1px 2px rgb(20 50 80 / 14%);
 }
 
 /* -- Bottom tab bar ------------------------------------------------------ */
 
-html[data-chat-list="chats"] [data-dp="tabbar"] {
+html[data-chat-look="bubbles"] [data-dp="tabbar"] {
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--sidebar-control-surface) 88%, transparent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--sidebar-foreground) 7%, transparent),
-    0 4px 14px rgb(0 0 0 / 12%);
+  background: var(--sidebar-control-surface);
 }
-html[data-chat-list="chats"] [data-dp="tabbar"] > ul {
+html[data-chat-look="bubbles"] [data-dp="tabbar"] > ul {
   justify-content: space-between;
 }
 
@@ -813,6 +776,108 @@ html[data-chat-look="bubbles"]
 html[data-chat-look="bubbles"]
   :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"]) {
   border-radius: var(--dp-corner, 1.25rem);
+}
+
+/* -- Clean mode ----------------------------------------------------------- */
+
+/* One sheet, ruled once between list and chat. Color is kept for what is new and what acts. */
+html[data-chat-look="clean"] {
+  --dp-tone: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --dp-gap: 0.5rem;
+}
+html[data-chat-look="clean"] [data-app-sidebar] [data-slot="sidebar-inner"] {
+  background: color-mix(in oklab, var(--foreground) 2.5%, var(--background));
+}
+html[data-chat-look="clean"] [data-dp="search"] {
+  border-radius: 0.5rem;
+  background: var(--dp-tone);
+}
+
+html[data-chat-look="clean"] [data-dp="folders"] {
+  gap: 1.125rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 0;
+  background: none;
+}
+html[data-chat-look="clean"] [data-dp="folder"] {
+  height: 100%;
+  padding-inline: 0;
+  border-radius: 0.25rem;
+}
+html[data-chat-look="clean"] [data-dp="folder"][aria-pressed="true"] {
+  color: var(--sidebar-foreground);
+}
+html[data-chat-look="clean"] [data-dp="folder"] > span + span {
+  min-width: 0;
+  padding: 0;
+  color: var(--primary);
+  background: none;
+}
+html[data-chat-look="clean"] [data-dp="folders"]::before {
+  height: 2px;
+  translate: var(--dp-sel-x) calc(var(--dp-sel-y) + var(--dp-sel-h) - 2px);
+  border-radius: 1px;
+  background: var(--primary);
+  box-shadow: none;
+}
+
+html[data-chat-look="clean"] [data-app-sidebar] :is([data-dp-chat-row], [data-sidebar-row]) {
+  border-radius: 0.5rem;
+}
+html[data-chat-look="clean"] [data-app-sidebar] .bg-sidebar-row-active {
+  --tw-ring-shadow: 0 0 #0000;
+  background: var(--dp-tone);
+}
+html[data-chat-look="clean"] [data-dp="chat-list"] [data-dp-chat-row].bg-sidebar-row-active {
+  background: transparent;
+}
+html[data-chat-look="clean"][data-chat-list="chats"] [data-dp="chat-list"]::before {
+  border-radius: 0.5rem;
+  background: var(--dp-tone);
+}
+[data-dp="marker"] {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  scale: 0;
+}
+[data-dp="marker"][data-state] {
+  scale: 1;
+}
+[data-dp="marker"][data-state="unread"] {
+  background: var(--primary);
+}
+[data-dp="marker"][data-state="working"] {
+  background: conic-gradient(transparent 10%, var(--primary));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+
+html[data-chat-look="clean"] [data-user-message-bubble].bg-message {
+  border-radius: 0.875rem;
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, var(--background));
+}
+html[data-chat-look="clean"] [data-slot="composer-host"] {
+  box-shadow: none;
+}
+html[data-chat-look="clean"] [data-slot="composer-shell"] {
+  --chat-composer-outline: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+html[data-chat-look="clean"] [data-slot="composer-shell"]:focus-within {
+  --chat-composer-outline: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+
+/* Nothing shows through or below the composer. */
+html[data-chat-look="clean"] [data-slot="composer-shell"] {
+  --glass-opacity: 100%;
+}
+html[data-chat-look="clean"] [data-dp="composer-gap"] {
+  background: var(--background);
+}
+
+html[data-chat-look="clean"] [data-terminal-owner="drawer"] {
+  padding: 0.5rem 0.75rem;
 }
 
 /* -- Motion --------------------------------------------------------------- */
@@ -835,6 +900,12 @@ html[data-chat-look="bubbles"]
     translate: 0 -10px;
   }
 }
+@keyframes dp-composer-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
 /* A turn, then a rest: the ring marks work without repainting nonstop. */
 @keyframes dp-orbit {
   0% {
@@ -847,30 +918,29 @@ html[data-chat-look="bubbles"]
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html[data-dp-motion] [data-slot="sidebar-wrapper"]::before {
-    transition:
-      --dp-x1 1.1s var(--dp-ease),
-      --dp-y1 1.1s var(--dp-ease),
-      --dp-x2 1.1s var(--dp-ease),
-      --dp-y2 1.1s var(--dp-ease),
-      --dp-x3 1.1s var(--dp-ease),
-      --dp-y3 1.1s var(--dp-ease);
-  }
-  html[data-dp-motion] [data-slot="sidebar-inner"] {
+  /* The window opens once, in reading order: list, title, composer. */
+  html[data-dp-motion][data-chat-look="bubbles"] [data-slot="sidebar-inner"] {
     animation: dp-panel-in 0.6s var(--dp-spring) backwards;
   }
   html[data-dp-motion] [data-dp="title"] {
     animation: dp-title-in 0.6s var(--dp-spring) 0.06s backwards;
   }
-
-  html[data-dp-motion] [data-dp="chat-list"]::before {
-    transition:
-      top 0.46s var(--dp-spring),
-      height 0.46s var(--dp-spring);
+  html[data-dp-motion] [data-slot="composer-shell"] {
+    animation: dp-composer-in 0.6s var(--dp-spring) 0.12s backwards;
   }
-  html[data-dp-motion] [data-dp="folders"]::before {
+  html[data-dp-motion] [data-dp="marker"] {
+    transition: scale 0.4s var(--dp-spring-lively);
+  }
+  html[data-dp-motion] [data-dp="marker"][data-state="working"] {
+    animation: dp-orbit 2.2s cubic-bezier(0.6, 0.1, 0.3, 1) infinite;
+  }
+
+  html[data-dp-motion] [data-dp="chat-list"]:not([data-dp-snap])::before {
+    transition: translate 0.46s var(--dp-spring);
+  }
+  html[data-dp-motion] [data-dp="folders"]:not([data-dp-snap])::before {
     transition:
-      left 0.42s var(--dp-spring),
+      translate 0.42s var(--dp-spring),
       width 0.42s var(--dp-spring);
   }
   html[data-dp-motion] [data-dp="folder"] {
@@ -884,12 +954,6 @@ html[data-chat-look="bubbles"]
   }
   html[data-dp-motion] [data-dp-chat-row]:active {
     scale: 0.985;
-  }
-  html[data-dp-motion] [data-dp-chat-row] [data-dp="avatar"] {
-    transition: scale 0.4s var(--dp-spring-lively);
-  }
-  html[data-dp-motion] [data-dp-chat-row]:hover [data-dp="avatar"] {
-    scale: 1.05;
   }
   html[data-dp-motion] [data-dp="avatar"]::after {
     transition:
@@ -910,18 +974,16 @@ html[data-chat-look="bubbles"]
       scale 0.32s var(--dp-spring-lively);
   }
   html[data-dp-motion] [data-slot="button"]:active:not([aria-haspopup]) {
-    scale: 0.94;
+    scale: 0.96;
   }
-  html[data-dp-motion] [data-dp="tabbar"] button svg {
+  html[data-dp-motion] [data-dp="mode"] {
     transition:
-      scale 0.36s var(--dp-spring-lively),
-      rotate 0.5s var(--dp-spring);
+      color 0.2s,
+      box-shadow 0.2s,
+      scale 0.32s var(--dp-spring-lively);
   }
-  html[data-dp-motion] [data-dp="tabbar"] button:hover svg {
-    scale: 1.14;
-  }
-  html[data-dp-motion] [data-dp="tabbar"] button:active svg {
-    scale: 0.9;
+  html[data-dp-motion] [data-dp="mode"]:active {
+    scale: 0.97;
   }
 
   html[data-dp-motion] [data-slot="composer-host"] {
@@ -954,11 +1016,21 @@ html[data-chat-look="bubbles"]
   }
 }
 
+/* The new look uncovers the old one; motion.tsx draws the circle. */
+html[data-dp-reveal]::view-transition-old(root),
+html[data-dp-reveal]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-dp-reveal] *,
+html[data-dp-reveal] *::before,
+html[data-dp-reveal] *::after {
+  transition: none !important;
+}
+
 /* The chat with the app itself carries the brand, not a color made from its name. */
 [data-dp="avatar"][data-own] {
-  --dp-avatar-light: color-mix(in oklab, var(--dp-brand) 60%, white);
-  --dp-avatar-body: var(--dp-brand);
-  --dp-avatar-shade: color-mix(in oklab, var(--dp-brand) 82%, black);
+  --dp-avatar-ink: var(--dp-brand);
 }
 
 /* Buttons from the person's own changes. */
@@ -974,11 +1046,6 @@ html[data-chat-look="bubbles"]
 }
 
 /* It stands above the list, out of reach of the list's travelling highlight. */
-html[data-chat-list="chats"] [data-dp="own-chat"] [data-dp-chat-row].bg-sidebar-row-active {
-  background: linear-gradient(
-    170deg,
-    color-mix(in oklab, var(--sidebar-row-active) 94%, white),
-    color-mix(in oklab, var(--sidebar-row-active) 88%, black)
-  );
-  box-shadow: 0 6px 16px -8px var(--sidebar-row-active);
+html[data-chat-look="bubbles"] [data-dp="own-chat"] [data-dp-chat-row].bg-sidebar-row-active {
+  background: var(--sidebar-row-active);
 }

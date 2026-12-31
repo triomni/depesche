@@ -402,9 +402,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "chat-look",
-    title: msg("Messages"),
+    title: msg("Mode"),
     to: "/settings/appearance",
-    searchTerms: [msg("bubbles minimal plain chat")],
+    searchTerms: [msg("clean mode bubbles minimal plain simple look design")],
   },
   {
     id: "chat-wallpaper",

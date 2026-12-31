@@ -34,8 +34,9 @@ Open the `pairingUrl` it prints. The `Replay (dev)` provider answers for free, s
 ## Design rules
 
 - One corner radius and one spacing grid. Use the `--dp-*` variables in `depesche.css`, not new values.
-- Everything floats on one wallpaper: chat list, title, composer, panels.
-- Check light and dark, `look: "minimal"`, `list: "cards"`, and reduced motion.
+- There are two modes, set by `look`. In Depesche mode everything floats on one flat wallpaper: chat list, title, composer, panels. Clean mode is one plain sheet: no wallpaper, avatars, shadows or capsules, and color only for what is new or can be pressed.
+- Flat colors in both. No gradients, gloss, glass or soft shadows as decoration, and no hover effects that move things.
+- Check light and dark, `look: "clean"`, `list: "cards"`, and reduced motion.
 - Windows draws its window buttons over the top right corner of the page. The `.wco` class on `<html>` marks that; nothing clickable may sit there. A Mac does not show the problem.
 - Motion answers an action and then stops. No animation repaints forever.
 - The shortener may only remove words. It must keep every negation, number and condition.

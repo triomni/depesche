@@ -2,6 +2,7 @@ import { type Msg, msg, T, useGT, useMessages } from "gt-react";
 import { CheckCheckIcon, CheckIcon, PaletteIcon } from "lucide-react";
 import { type CSSProperties, type ReactNode, useId } from "react";
 
+import { cn } from "~/lib/utils";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import {
@@ -28,7 +29,8 @@ import {
   updateChatStyle,
   useChatStyle,
 } from "./chatStyle";
-import { ThreadAvatar } from "./ThreadAvatar";
+import { revealLook } from "./motion";
+import { DepescheAvatar } from "./customizations/DepescheChatRow";
 
 const ACCENTS: ReadonlyArray<{ color: string; label: string | Msg }> = [
   { color: "#1a7fd4", label: msg("Sky") },
@@ -57,8 +59,8 @@ const TINTS: ReadonlyArray<{ value: ChatStyle["tint"]; label: string | Msg }> = 
 ];
 
 const LOOKS: ReadonlyArray<{ value: ChatStyle["look"]; label: string | Msg }> = [
-  { value: "bubbles", label: msg("Bubbles") },
-  { value: "minimal", label: msg({ context: "chat look without bubbles" })`Minimal` },
+  { value: "bubbles", label: "Depesche" },
+  { value: "clean", label: msg({ context: "mode of the app without decoration" })`Clean` },
 ];
 
 const LISTS: ReadonlyArray<{ value: ChatStyle["list"]; label: string | Msg }> = [
@@ -170,6 +172,7 @@ function PreviewStamp({ children, mine = false }: { children: ReactNode; mine?: 
 
 /** The real classes on made-up messages, so the preview cannot drift from the chat. */
 function ChatStylePreview() {
+  const bubbles = useChatStyle().look === "bubbles";
   return (
     <div
       aria-hidden
@@ -177,7 +180,7 @@ function ChatStylePreview() {
       className="relative flex flex-col gap-2 overflow-hidden rounded-xl border border-border/70 bg-background p-4 text-sm"
     >
       <div className="flex items-end gap-2">
-        <ThreadAvatar colorKey="preview" name="Depesche" size={30} />
+        {bubbles ? <DepescheAvatar size={30} /> : null}
         <div data-dp-bubble="" className="ms-1">
           <T>Tests are green. Shall I open the pull request?</T>
           <PreviewStamp>{"14:02"}</PreviewStamp>
@@ -190,6 +193,82 @@ function ChatStylePreview() {
         <T>Yes, but leave the database alone.</T>
         <PreviewStamp mine>{"14:03"}</PreviewStamp>
       </div>
+    </div>
+  );
+}
+
+const bar = (className: string) => <span className={cn("block h-1 rounded-full", className)} />;
+
+/** The two modes as small drawings of the window. */
+function ModePicker() {
+  const { look } = useChatStyle();
+  const gt = useGT();
+  const m = useMessages();
+  return (
+    <div className="grid w-full grid-cols-2 gap-2 sm:w-80" role="group" aria-label={gt`Mode`}>
+      {LOOKS.map((option) => {
+        const selected = option.value === look;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            data-dp="mode"
+            aria-pressed={selected}
+            onClick={() => {
+              if (!selected) revealLook(() => updateChatStyle({ look: option.value }));
+            }}
+            className={cn(
+              "cursor-pointer rounded-lg p-1.5 text-center text-xs font-medium outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring",
+              selected
+                ? "text-foreground ring-2 ring-primary forced-colors:bg-[Highlight]"
+                : "text-muted-foreground ring-1 ring-border hover:text-foreground",
+            )}
+          >
+            {option.value === "bubbles" ? (
+              <span
+                aria-hidden
+                data-dp="mode-paper"
+                className="flex h-20 gap-1.5 overflow-hidden rounded-md p-1.5"
+              >
+                <span className="flex w-1/3 flex-col gap-1.5 rounded-md bg-sidebar p-1.5">
+                  {[0, 1, 2].map((row) => (
+                    <span key={row} className="flex items-center gap-1">
+                      <span className="size-3 shrink-0 rounded-full bg-primary/70" />
+                      {bar("flex-1 bg-foreground/20")}
+                    </span>
+                  ))}
+                </span>
+                <span className="flex flex-1 flex-col justify-end gap-1.5">
+                  <span className="w-3/4 rounded-md bg-card p-1.5">{bar("bg-foreground/25")}</span>
+                  <span className="w-1/2 self-end rounded-md bg-message p-1.5">
+                    {bar("bg-foreground/25")}
+                  </span>
+                </span>
+              </span>
+            ) : (
+              <span
+                aria-hidden
+                className="flex h-20 overflow-hidden rounded-md border border-border bg-background"
+              >
+                <span className="flex w-1/3 flex-col gap-2.5 border-e border-border p-2 pt-3">
+                  {bar("w-4/5 bg-foreground/45")}
+                  {bar("w-full bg-foreground/15")}
+                  {bar("w-3/5 bg-foreground/15")}
+                </span>
+                <span className="flex flex-1 flex-col gap-2 p-2 pt-3">
+                  <span className="w-1/2 self-end rounded-sm bg-foreground/8 p-1">
+                    {bar("bg-foreground/25")}
+                  </span>
+                  {bar("w-full bg-foreground/20")}
+                  {bar("w-5/6 bg-foreground/20")}
+                  {bar("w-2/3 bg-foreground/20")}
+                </span>
+              </span>
+            )}
+            <span className="mt-1.5 block">{m(option.label)}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -241,7 +320,11 @@ export function ChatStyleSettings() {
       id="chat-style"
       title={gt`Chat style`}
       headerAction={
-        <Button size="xs" variant="ghost" onClick={() => updateChatStyle(DEFAULT_CHAT_STYLE)}>
+        <Button
+          size="xs"
+          variant="ghost"
+          onClick={() => revealLook(() => updateChatStyle(DEFAULT_CHAT_STYLE))}
+        >
           <T>Reset all</T>
         </Button>
       }
@@ -250,25 +333,17 @@ export function ChatStyleSettings() {
         <ChatStylePreview />
       </div>
       <SettingsRow
+        {...searchable("chat-look")}
+        devicePreference
+        description={gt`Depesche shows bubbles on a wallpaper. Clean leaves only your chats and the text.`}
+        control={<ModePicker />}
+      />
+      <SettingsRow
         {...searchable("chat-accent")}
         devicePreference
         description={gt`Buttons, links, and the open chat. Reset to use the theme's own color.`}
         resetAction={<ResetFor name="accent" label={gt`Use the theme's accent color`} />}
         control={<AccentPicker />}
-      />
-      <SettingsRow
-        {...searchable("chat-look")}
-        devicePreference
-        description={gt`Bubbles on a wallpaper, or plain text across the chat.`}
-        resetAction={<ResetFor name="look" label={gt`Reset chat look to default`} />}
-        control={
-          <StyleSelect
-            label={gt`Messages`}
-            value={style.look}
-            options={LOOKS}
-            onChange={(look) => updateChatStyle({ look })}
-          />
-        }
       />
       {bubbles ? (
         <>
@@ -383,7 +458,7 @@ export function ChatStyleSettings() {
       <SettingsRow
         {...searchable("chat-list-style")}
         devicePreference
-        description={gt`Chats show a round avatar and the last message.`}
+        description={gt`Chats show the last message.`}
         resetAction={<ResetFor name="list" label={gt`Reset thread list to default`} />}
         control={
           <StyleSelect
@@ -418,18 +493,20 @@ export function ChatStyleSettings() {
           />
         }
       />
-      <SettingsRow
-        title={gt`Floating sidebar`}
-        devicePreference
-        description={gt`Set the sidebar off from the window's edge as a rounded panel.`}
-        control={
-          <Switch
-            aria-label={gt`Floating sidebar`}
-            checked={style.floatingPanel}
-            onCheckedChange={(floatingPanel) => updateChatStyle({ floatingPanel })}
-          />
-        }
-      />
+      {bubbles ? (
+        <SettingsRow
+          title={gt`Floating sidebar`}
+          devicePreference
+          description={gt`Set the sidebar off from the window's edge as a rounded panel.`}
+          control={
+            <Switch
+              aria-label={gt`Floating sidebar`}
+              checked={style.floatingPanel}
+              onCheckedChange={(floatingPanel) => updateChatStyle({ floatingPanel })}
+            />
+          }
+        />
+      ) : null}
     </SettingsSection>
   );
 }

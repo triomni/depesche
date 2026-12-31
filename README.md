@@ -12,7 +12,7 @@
 
 An unofficial fork based on the T3 Code source code. Depesche is not affiliated with, endorsed by, or supported by T3 Tools or Telegram.
 
-Depesche turns the threads of your coding agents into chats: a chat list with previews, bubbles with tails, wallpapers, folders and accent colors you can change in **Settings → Appearance**. It runs Claude Code, Codex, OpenCode and the other agents T3 Code supports.
+Depesche turns the threads of your coding agents into chats: a chat list with previews, bubbles with tails, wallpapers, folders and accent colors you can change in **Settings → Appearance**. If you prefer less, the **Clean** mode there leaves only your chats and the text. It runs Claude Code, Codex, OpenCode and the other agents T3 Code supports.
 
 ## Dictation
 

@@ -434,7 +434,8 @@ export function AppSidebarLayout({
   children: ReactNode;
   showSidebar?: boolean;
 }) {
-  const { floatingPanel } = useChatStyle();
+  const chatStyle = useChatStyle();
+  const floatingPanel = chatStyle.look === "bubbles" && chatStyle.floatingPanel;
   const gt = useGT();
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({

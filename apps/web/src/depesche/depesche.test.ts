@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { DEFAULT_CHAT_STYLE, parseChatStyle, readableOn } from "./chatStyle";
 import { messagePreview } from "./messagePreview";
 import { arrivesNow } from "./motion";
-import { avatarGradient, avatarLetters, avatarRosette } from "./ThreadAvatar";
+import { avatarColor, avatarLetters } from "./ThreadAvatar";
 import { toMorse, wallpaperPattern } from "./wallpaper";
 
 describe("parseChatStyle", () => {
@@ -14,8 +14,9 @@ describe("parseChatStyle", () => {
 
   it("drops only the setting that is broken", () => {
     expect(
-      parseChatStyle({ look: "minimal", tint: "neon", bubbleRadius: 900, accent: "#ABCDEF" }),
-    ).toEqual({ ...DEFAULT_CHAT_STYLE, look: "minimal", bubbleRadius: 22, accent: "#abcdef" });
+      parseChatStyle({ look: "clean", tint: "neon", bubbleRadius: 900, accent: "#ABCDEF" }),
+    ).toEqual({ ...DEFAULT_CHAT_STYLE, look: "clean", bubbleRadius: 22, accent: "#abcdef" });
+    expect(parseChatStyle({ look: "minimal" }).look).toBe("clean");
     expect(parseChatStyle({ accent: "url(javascript:0)" }).accent).toBeNull();
     expect(parseChatStyle({ messageScale: Number.NaN }).messageScale).toBe(100);
   });
@@ -39,7 +40,6 @@ it("takes the first two letters of the chat name", () => {
   expect(
     ["Timer-App", "creative timer", "3 Bugs", "über", "x", "", "🚀 launch"].map(avatarLetters),
   ).toEqual(["TI", "CR", "3B", "ÜB", "X", "", "🚀L"]);
-  expect(avatarGradient("shop")).toEqual(avatarGradient("shop"));
 });
 
 it("previews a message as one plain line", () => {
@@ -48,10 +48,10 @@ it("previews a message as one plain line", () => {
   );
 });
 
-it("draws the same seal for the same chat, and different ones across chats", () => {
-  expect(avatarRosette("thread-1")).toBe(avatarRosette("thread-1"));
-  const keys = Array.from({ length: 40 }, (_, index) => `thread-${index}`);
-  expect(new Set(keys.map(avatarRosette)).size).toBeGreaterThan(20);
+it("gives a chat the same color every time, and uses all of them across chats", () => {
+  expect(avatarColor("thread-1")).toBe(avatarColor("thread-1"));
+  const keys = Array.from({ length: 80 }, (_, index) => `thread-${index}`);
+  expect(new Set(keys.map(avatarColor)).size).toBe(8);
 });
 
 it("animates a message once, and only when it was just written", () => {

@@ -10,6 +10,7 @@ import {
   UploadIcon,
 } from "lucide-react";
 import { useState, type ReactElement } from "react";
+import { revealLook } from "../../depesche/motion";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
@@ -689,12 +690,14 @@ export function ThemeLibrary({
   };
 
   const setMode = (mode: ThemeMode) => {
-    if (!setAppearanceMode(mode)) notifyThemeSaveFailure();
+    revealLook(() => {
+      if (!setAppearanceMode(mode)) notifyThemeSaveFailure();
+    });
   };
 
   const handlePairPick = (cardId: string | null) => (mode: ThemeMode) => {
     if (mode === "system") return;
-    assignHalf(mode, cardId);
+    revealLook(() => assignHalf(mode, cardId));
   };
 
   const pickedModesFor = (cardId: string | null): ThemeMode[] => {
@@ -793,7 +796,9 @@ export function ThemeLibrary({
               initialAppearance,
             })
           }
-          onUse={() => persistTheme(appearanceMode === "system" ? "system" : appearanceMode)}
+          onUse={() =>
+            revealLook(() => persistTheme(appearanceMode === "system" ? "system" : appearanceMode))
+          }
           onUseMode={handlePairPick(null)}
           theme={standardTheme}
         />
@@ -813,7 +818,7 @@ export function ThemeLibrary({
                 initialAppearance,
               })
             }
-            onUse={() => persistTheme(maintainerTheme.id)}
+            onUse={() => revealLook(() => persistTheme(maintainerTheme.id))}
             onUseMode={handlePairPick(maintainerTheme.id)}
             theme={card}
           />

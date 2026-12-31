@@ -1,15 +1,15 @@
 import type { CSSProperties, ReactNode } from "react";
 
-// Light, body and shade of each seal, dark enough in the body for white initials.
-const AVATAR_GRADIENTS = [
-  ["#ff9d7a", "#e8505f", "#b8325f"],
-  ["#ffc765", "#d9772b", "#a94a1f"],
-  ["#a4adff", "#6350e0", "#4531ab"],
-  ["#8edc86", "#2f9458", "#16694a"],
-  ["#5fded4", "#148499", "#0d5b7a"],
-  ["#7cc8ff", "#1f78cc", "#1a4f9c"],
-  ["#eba6f2", "#a947c4", "#742b96"],
-  ["#ff9fc0", "#d1437f", "#96286a"],
+// Flat inks, each dark enough for white initials.
+const AVATAR_COLORS = [
+  "#c04f45",
+  "#a8671a",
+  "#5a57b8",
+  "#3b7f52",
+  "#1d7a88",
+  "#2d6fae",
+  "#85509b",
+  "#b0486f",
 ] as const;
 
 const hashOf = (key: string) => {
@@ -22,33 +22,8 @@ const hashOf = (key: string) => {
 };
 
 /** The same key always gets the same color, on every device. */
-export function avatarGradient(key: string): readonly [string, string, string] {
-  return AVATAR_GRADIENTS[hashOf(key) % AVATAR_GRADIENTS.length]!;
-}
-
-const rosettes = new Map<number, string>();
-
-/** The engraved rosette of a postage stamp. Its petals and depth come from the key. */
-export function avatarRosette(key: string): string {
-  const seed = Math.floor(hashOf(key) / AVATAR_GRADIENTS.length) % 60;
-  const known = rosettes.get(seed);
-  if (known) return known;
-  const petals = 5 + (seed % 6);
-  const depth = 0.16 + (Math.floor(seed / 6) % 5) * 0.045;
-  const turn = Math.floor(seed / 30) * (Math.PI / petals);
-  const rings = [47, 39, 31].map((radius, ring) => {
-    const steps = petals * 10;
-    const points = Array.from({ length: steps }, (_, step) => {
-      const angle = (step / steps) * Math.PI * 2;
-      const wave = Math.cos(petals * angle + turn + (ring * Math.PI) / 2);
-      const distance = radius * (1 - depth / 2 + (depth / 2) * wave);
-      return `${(50 + distance * Math.cos(angle)).toFixed(1)} ${(50 + distance * Math.sin(angle)).toFixed(1)}`;
-    });
-    return `M${points.join("L")}Z`;
-  });
-  const path = rings.join("");
-  rosettes.set(seed, path);
-  return path;
+export function avatarColor(key: string): string {
+  return AVATAR_COLORS[hashOf(key) % AVATAR_COLORS.length]!;
 }
 
 const segments = (text: string) =>
@@ -76,12 +51,11 @@ export function ThreadAvatar({
   colorKey: string;
   name: string;
   size?: number;
-  /** Draws a ring that travels around the seal; it opens and fades once the work is done. */
+  /** Draws a ring that travels around the avatar; it opens and fades once the work is done. */
   working?: boolean;
   /** A small badge on the lower edge, where a messenger shows who is online. */
   children?: ReactNode;
 }) {
-  const [light, body, shade] = avatarGradient(colorKey);
   return (
     <span
       aria-hidden
@@ -92,21 +66,11 @@ export function ThreadAvatar({
           width: size,
           height: size,
           fontSize: Math.round(size * 0.38),
-          "--dp-avatar-light": light,
-          "--dp-avatar-body": body,
-          "--dp-avatar-shade": shade,
+          "--dp-avatar-ink": avatarColor(colorKey),
         } as CSSProperties
       }
     >
-      <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" fill="none">
-        <path
-          d={avatarRosette(colorKey)}
-          stroke="currentColor"
-          strokeOpacity={0.26}
-          strokeWidth={1.4}
-        />
-      </svg>
-      <span className="relative">{avatarLetters(name) || "·"}</span>
+      <span>{avatarLetters(name) || "?"}</span>
       {children}
     </span>
   );
