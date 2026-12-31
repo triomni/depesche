@@ -148,7 +148,7 @@
       "generatedNotices": [
         {
           "licenseId": "Apache-2.0",
-          "copyrights": ["Copyright 2009, 2010, 2013 Andr\u00e9 Berg"]
+          "copyrights": ["Copyright 2009, 2010, 2013 André Berg"]
         }
       ]
     },
@@ -224,6 +224,32 @@
           "preamble": [
             "Unmodified KaTeX_* mathematical fonts. Reserved Font Names include KaTeX_Main, KaTeX_Math, KaTeX_AMS, and KaTeX_Caligraphic."
           ]
+        }
+      ]
+    },
+    {
+      "bundles": ["desktop", "web"],
+      "license": "Apache-2.0",
+      "name": "TinyASR (WebAssembly engine and models)",
+      "noticeFile": "apps/server/src/speech/tinyasr/LICENSE",
+      "sourceUrl": "https://github.com/dkaraush/tinyasr"
+    },
+    {
+      "bundles": ["desktop", "web"],
+      "license": "Apache-2.0",
+      "name": "paraphrase-multilingual-MiniLM-L12-v2 (base of the dictation model)",
+      "noticeFile": "apps/server/src/speech/compact/LICENSE",
+      "sourceUrl": "https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    },
+    {
+      "bundles": ["desktop", "web"],
+      "license": "MIT",
+      "name": "ONNX Runtime Web",
+      "sourceUrl": "https://github.com/microsoft/onnxruntime",
+      "generatedNotices": [
+        {
+          "licenseId": "MIT",
+          "copyrights": ["Copyright (c) Microsoft Corporation"]
         }
       ]
     }

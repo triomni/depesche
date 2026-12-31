@@ -21,6 +21,7 @@ import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
@@ -232,6 +233,7 @@ const UNLOAD_MILLISECONDS: Record<Exclude<SpeechModelUnloadTimeout, "never">, nu
 const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
   const architecture = yield* HostProcess.Architecture;
+  const path = yield* Path.Path;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const store = yield* SpeechModelStore.SpeechModelStore;
   const cleanupTagger = yield* SpeechCleanupTagger.SpeechCleanupTagger;
@@ -467,6 +469,9 @@ const make = Effect.gen(function* () {
           undefined,
           acceleration,
           vadPath,
+          definition.parts
+            ?.slice(1)
+            .map((part) => path.join(path.dirname(modelPath), path.basename(part.filename))),
         );
       })
       .then(async (loaded) => {
@@ -797,7 +802,8 @@ const make = Effect.gen(function* () {
                       ...(translateToEnglish
                         ? { task: "translate" as const, targetLanguage: "en" as const }
                         : {}),
-                      ...(vocabularyFor(inference).length > 0
+                      ...(vocabularyFor(inference).length > 0 ||
+                      (inference.supportsHints && recognitionWords.length > 0)
                         ? { vocabulary: recognitionWords }
                         : {}),
                     },
@@ -950,7 +956,11 @@ const make = Effect.gen(function* () {
         timestamps: "none",
         ...(hint ? { language: hint } : {}),
         ...(translateToEnglish ? { task: "translate", targetLanguage: "en" } : {}),
-        ...(vocabulary ? { vocabulary } : {}),
+        ...(vocabulary
+          ? { vocabulary }
+          : streamModel.supportsHints && recognitionWords.length > 0
+            ? { vocabulary: recognitionWords }
+            : {}),
       };
       await streamModel.begin(nativeOptions, options.speechSilenceFiltering, vadPath);
       correct = makeSpeechTextCorrector(vocabulary ? [] : customWords, options.speechCustomWords);
@@ -1156,8 +1166,15 @@ const make = Effect.gen(function* () {
             await loading?.catch(() => undefined);
             if (loadedModelId === modelId) await disposeModel();
           });
+          const others = yield* Effect.filter(
+            SPEECH_MODELS.filter((candidate) => candidate.parts && candidate.id !== modelId),
+            (candidate) => store.isReady(candidate),
+          );
+          const keep = new Set(
+            others.flatMap(({ parts = [] }) => parts.map(({ filename }) => filename)),
+          );
           yield* store
-            .remove(definition)
+            .remove(definition, keep)
             .pipe(Effect.mapError((cause) => speechError("model removal", cause)));
           if (selectedModel(settings).id !== modelId) return;
           const candidates = yield* Effect.forEach(
@@ -1177,7 +1194,10 @@ const make = Effect.gen(function* () {
       const linked = yield* exclusive(
         "model linking",
         store
-          .link(SPEECH_MODELS, source)
+          .link(
+            SPEECH_MODELS.filter((candidate) => candidate.parts === undefined),
+            source,
+          )
           .pipe(Effect.mapError((cause) => speechError("model linking", cause))),
       );
       const first = linked[0]?.id;

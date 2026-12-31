@@ -25,7 +25,7 @@ import type { SpeechModel } from "./model.ts";
 /** `filename` is the path inside the Hugging Face repository; `url` replaces that source. */
 export type ModelFile = Pick<
   SpeechModel,
-  "id" | "filename" | "revision" | "size" | "sha256" | "superseded"
+  "id" | "filename" | "revision" | "size" | "sha256" | "superseded" | "parts"
 > & {
   readonly url?: string;
 };
@@ -140,8 +140,12 @@ export class SpeechModelStore extends Context.Service<
     ) => Effect.Effect<ReadonlyArray<ModelFile>, PlatformError.PlatformError>;
     /** The outside file a linked model points at. */
     readonly linkedFrom: (model: ModelFile) => Effect.Effect<string | undefined>;
-    /** Removes T3 Code's file or link; a linked file itself is left in place. */
-    readonly remove: (model: ModelFile) => Effect.Effect<void, PlatformError.PlatformError>;
+    /** Removes Depesche's file or link; a linked file itself is left in place. */
+    readonly remove: (
+      model: ModelFile,
+      /** Files other installed models still use. */
+      keep?: ReadonlySet<string>,
+    ) => Effect.Effect<void, PlatformError.PlatformError>;
   }
 >()("t3/speech/SpeechModelStore") {}
 
@@ -337,7 +341,7 @@ const make = Effect.gen(function* () {
         for (const model of models) {
           if (model.size !== size || linked.has(model)) continue;
           const finalPath = modelPath(model);
-          // Pointing at T3 Code's own model folder must not replace a file with a link to itself.
+          // Pointing at Depesche's own model folder must not replace a file with a link to itself.
           if ((yield* realPath(file)) === (yield* realPath(finalPath))) continue;
           if (yield* verifiedPath(model, finalPath)) continue;
           const hashed = yield* expectedFile(model, file);
@@ -439,6 +443,38 @@ const make = Effect.gen(function* () {
     },
   );
 
+  const isReady = (model: ModelFile): Effect.Effect<boolean> =>
+    model.parts
+      ? Effect.forEach(model.parts, isReady).pipe(Effect.map((ready) => ready.every(Boolean)))
+      : expectedFile(model, modelPath(model)).pipe(
+          Effect.map(
+            (info) => info !== undefined && corrupt.get(modelPath(model)) !== identity(model, info),
+          ),
+        );
+  const installedPath = (model: ModelFile): Effect.Effect<string | undefined> =>
+    model.parts
+      ? Effect.forEach(model.parts, installedPath).pipe(
+          Effect.map((paths) => (paths.includes(undefined) ? undefined : paths[0])),
+        )
+      : verifiedPath(model, modelPath(model));
+  const downloadParts: SpeechModelStore["Service"]["download"] = (model, progress = {}) =>
+    model.parts === undefined
+      ? download(model, progress)
+      : Effect.gen(function* () {
+          let finished = 0;
+          let first: string | undefined;
+          for (const part of model.parts ?? []) {
+            const path = yield* download(part, {
+              ...progress,
+              onProgress: (downloaded) => progress.onProgress?.(finished + downloaded),
+            });
+            first ??= path;
+            finished += part.size;
+            progress.onProgress?.(finished);
+          }
+          return first!;
+        });
+
   return SpeechModelStore.of({
     link,
     linkedFrom: Effect.fn("SpeechModelStore.linkedFrom")((model) =>
@@ -447,23 +483,18 @@ const make = Effect.gen(function* () {
         Effect.orElseSucceed(() => undefined),
       ),
     ),
-    isReady: Effect.fn("SpeechModelStore.isReady")((model) =>
-      expectedFile(model, modelPath(model)).pipe(
-        Effect.map(
-          (info) => info !== undefined && corrupt.get(modelPath(model)) !== identity(model, info),
-        ),
-      ),
-    ),
-    installedPath: Effect.fn("SpeechModelStore.installedPath")((model) =>
-      verifiedPath(model, modelPath(model)),
-    ),
-    download,
-    remove: Effect.fn("SpeechModelStore.remove")(function* (model) {
-      const file = modelPath(model);
-      yield* fs.remove(file, { force: true });
-      yield* fs.remove(`${file}.verified`, { force: true });
-      yield* fs.remove(`${file}.source`, { force: true });
-      yield* fs.remove(`${file}.part`, { force: true });
+    isReady: Effect.fn("SpeechModelStore.isReady")(isReady),
+    installedPath: Effect.fn("SpeechModelStore.installedPath")(installedPath),
+    download: downloadParts,
+    remove: Effect.fn("SpeechModelStore.remove")(function* (model, keep) {
+      for (const part of model.parts ?? [model]) {
+        if (keep?.has(part.filename)) continue;
+        const file = modelPath(part);
+        yield* fs.remove(file, { force: true });
+        yield* fs.remove(`${file}.verified`, { force: true });
+        yield* fs.remove(`${file}.source`, { force: true });
+        yield* fs.remove(`${file}.part`, { force: true });
+      }
     }),
   });
 });

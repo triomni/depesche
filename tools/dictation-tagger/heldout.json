@@ -1,0 +1,176 @@
+[
+  [
+    "Also, ich möchte, dass du die Login-Seite änderst. Der Button soll blau sein. Nein, warte, grün. Und bitte ändere auf keinen Fall die Datenbank.",
+    "Ich möchte, dass du die Login-Seite änderst. Der Button soll grün sein. Und ändere auf keinen Fall die Datenbank."
+  ],
+  [
+    "Kannst du mal schauen, warum der Server auf Port 3000 abstürzt, wenn mehr als 25 Nutzer gleichzeitig online sind?",
+    "Schauen, warum der Server auf Port 3000 abstürzt, wenn mehr als 25 Nutzer gleichzeitig online sind."
+  ],
+  [
+    "Geh mal in die Datei src/utils/date.ts und da gibt es die Funktion formatDate, und die gibt für den 31. Dezember das falsche Jahr zurück, ich glaub das liegt am YYYY, aber sicher bin ich mir nicht.",
+    "Geh in die Datei src/utils/date.ts und da gibt es die Funktion formatDate, und die gibt für den 31. Dezember das falsche Jahr zurück, ich glaub das liegt am YYYY, aber sicher bin ich mir nicht."
+  ],
+  [
+    "Könntest du bitte die Abhängigkeiten aktualisieren, aber React bitte auf Version 18 lassen und nicht auf 19 gehen?",
+    "Die Abhängigkeiten aktualisieren, aber React auf Version 18 lassen und nicht auf 19 gehen."
+  ],
+  [
+    "Mach bitte das Logo oben links 40 Pixel hoch, quatsch, 32 Pixel, und auf dem Handy soll es komplett verschwinden.",
+    "Mach das Logo oben links 32 Pixel hoch, und auf dem Handy soll es komplett verschwinden."
+  ],
+  [
+    "Lösch bitte keine Dateien, sondern verschieb die alten Bilder erstmal nur in den Ordner archive.",
+    "Lösch keine Dateien, sondern verschieb die alten Bilder erstmal nur in den Ordner archive."
+  ],
+  [
+    "Um, so please refactor the settings page and, you know, add a dark mode toggle, but do not touch the tests, okay?",
+    "Refactor the settings page and, add a dark mode toggle, but do not touch the tests."
+  ],
+  [
+    "I was wondering if you could take a look at why the build fails on Windows but not on Mac, I think it might be the path separator.",
+    "Take a look at why the build fails on Windows but not on Mac, I think it might be the path separator."
+  ],
+  [
+    "So basically I want the retry to happen three times, no wait, five times, with a delay of 200 milliseconds between each attempt.",
+    "I want the retry to happen five times, with a delay of 200 milliseconds between each attempt."
+  ],
+  [
+    "Please don't deploy this yet, I just want you to prepare the pull request and let me review it first.",
+    "Don't deploy this yet, I just want you to prepare the pull request and let me review it first."
+  ],
+  [
+    "I would like you to remove the console logs from src/server/index.ts, but keep the ones that start with error.",
+    "Remove the console logs from src/server/index.ts, but keep the ones that start with error."
+  ],
+  [
+    "Ähm, was meinst du denn, sollen wir da lieber React oder Vue nehmen für das Dashboard?",
+    "Was meinst du, sollen wir da lieber React oder Vue nehmen für das Dashboard?"
+  ],
+  [
+    "Halt bitte den Hintergrunddienst an, bevor du die Migration startest.",
+    "Halt den Hintergrunddienst an, bevor du die Migration startest."
+  ],
+  [
+    "Der Ladebalken ist halt viel zu schmal, mach den mal doppelt so breit.",
+    "Der Ladebalken ist viel zu schmal, mach den doppelt so breit."
+  ],
+  [
+    "Verschick die Einladung am Dienstag, nee, am Donnerstag, und zwar an alle Teilnehmer.",
+    "Verschick die Einladung am Donnerstag, und zwar an alle Teilnehmer."
+  ],
+  [
+    "Nimm für den Chat WebSockets, denn Polling ist zu langsam.",
+    "Nimm für den Chat WebSockets, denn Polling ist zu langsam."
+  ],
+  ["Wo wird das denn überhaupt gespeichert?", "Wo wird das überhaupt gespeichert?"],
+  [
+    "Die die Überschrift muss nach oben, äh, und zwar ganz nach oben.",
+    "Die Überschrift muss nach oben, und zwar ganz nach oben."
+  ],
+  [
+    "Ich will keine Animation, nein, wirklich gar keine.",
+    "Ich will keine Animation, nein, wirklich gar keine."
+  ],
+  ["Der Rabatt gilt ab 50 Euro, nicht ab 40.", "Der Rabatt gilt ab 50 Euro, nicht ab 40."],
+  ["Kannst du auf meinen Kalender zugreifen?", "Kannst du auf meinen Kalender zugreifen?"],
+  [
+    "Setz das Zeitlimit auf 90 Sekunden, ich meine auf 60 Sekunden.",
+    "Setz das Zeitlimit auf 60 Sekunden."
+  ],
+  ["Ja, mach das so.", "Ja, mach das so."],
+  ["Nein, nicht löschen, nur ausblenden.", "Nein, nicht löschen, nur ausblenden."],
+  [
+    "Wenn jemand auf Abbrechen klickt, warte kurz und schließ dann das Fenster.",
+    "Wenn jemand auf Abbrechen klickt, warte kurz und schließ dann das Fenster."
+  ],
+  [
+    "Okay, also pass auf, die Rechnung soll als PDF runtergeladen werden können, und zwar, ähm, auch auf dem Handy.",
+    "Die Rechnung soll als PDF runtergeladen werden können, und zwar, auch auf dem Handy."
+  ],
+  [
+    "Schreib die Mail an Jonas, sorry, an Lena, und häng das Protokoll an.",
+    "Schreib die Mail an Lena, und häng das Protokoll an."
+  ],
+  [
+    "Das Feld heißt customer_id, nein, client_id, und ist Pflicht.",
+    "Das Feld heißt client_id, und ist Pflicht."
+  ],
+  [
+    "The export should run every night at two, sorry, at three in the morning.",
+    "The export should run every night at three in the morning."
+  ],
+  [
+    "Users who like dark themes should be able to switch, like, instantly.",
+    "Users who like dark themes should be able to switch, instantly."
+  ],
+  [
+    "Actually check that the file exists, don't just assume it.",
+    "Actually check that the file exists, don't just assume it."
+  ],
+  [
+    "Can you open the camera on Android from a web page?",
+    "Can you open the camera on Android from a web page?"
+  ],
+  [
+    "Could you maybe add a loading state to the submit button and disable it while the request is running?",
+    "Add a loading state to the submit button and disable it while the request is running."
+  ],
+  [
+    "Put the search bar on the left, no, on the right, next to the avatar.",
+    "Put the search bar on the right, next to the avatar."
+  ],
+  [
+    "There should be no limit on uploads, but warn me if the file is over 2 gigabytes.",
+    "There should be no limit on uploads, but warn me if the file is over 2 gigabytes."
+  ],
+  [
+    "Use the staging key, wait, no, the production key, and never log it.",
+    "Use the production key, and never log it."
+  ],
+  [
+    "The the price is wrong when when the coupon is applied twice.",
+    "The price is wrong when the coupon is applied twice."
+  ],
+  [
+    "It was very, very slow yesterday, so I want to know what changed.",
+    "It was very, very slow yesterday, so I want to know what changed."
+  ],
+  [
+    "If the answer is no, wait ten seconds and ask again.",
+    "If the answer is no, wait ten seconds and ask again."
+  ],
+  ["I mean the second chart, not the first one.", "I mean the second chart, not the first one."],
+  [
+    "What do you think, should we cache this response for 10 minutes or is it better to always fetch it fresh?",
+    "What do you think, should we cache this response for 10 minutes or is it better to always fetch it fresh?"
+  ],
+  [
+    "Name the branch feature login, scratch that, feature signup, and push it.",
+    "Name the branch feature signup, and push it."
+  ],
+  [
+    "Der Text ist rot, warte, ich schau nochmal nach, ja, der ist rot.",
+    "Der Text ist rot, warte, ich schau nochmal nach, ja, der ist rot."
+  ],
+  [
+    "Bau eine Bestätigung ein, bevor etwas gelöscht wird, und zwar halt so, dass man es nicht aus Versehen wegklickt.",
+    "Bau eine Bestätigung ein, bevor etwas gelöscht wird, und zwar so, dass man es nicht aus Versehen wegklickt."
+  ],
+  [
+    "Die Funktion soll null zurückgeben, nein, undefined, wenn nichts gefunden wird.",
+    "Die Funktion soll undefined zurückgeben, wenn nichts gefunden wird."
+  ],
+  [
+    "Zeig höchstens zwanzig Treffer an, sorry, dreißig, und sortier sie nach Datum.",
+    "Zeig höchstens dreißig Treffer an, und sortier sie nach Datum."
+  ],
+  [
+    "Kannst du mir bitte erklären, was der Unterschied zwischen einem Prozess und einem Thread ist?",
+    "Erklären, was der Unterschied zwischen einem Prozess und einem Thread ist."
+  ],
+  [
+    "Der Nutzer soll nein sagen können, ohne dass das Fenster zugeht.",
+    "Der Nutzer soll nein sagen können, ohne dass das Fenster zugeht."
+  ]
+]

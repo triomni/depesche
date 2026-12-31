@@ -26,6 +26,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { ChatStyleSettings } from "../../depesche/ChatStyleSettings";
 import { ThemeLibrary } from "./ThemeSettings";
 import {
   SettingResetButton,
@@ -174,6 +175,8 @@ export function AppearanceSettingsPanel() {
           />
         </div>
       </SettingsSection>
+
+      <ChatStyleSettings />
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
         <SettingsRow

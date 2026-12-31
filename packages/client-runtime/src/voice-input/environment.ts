@@ -373,6 +373,21 @@ export const postProcessEnvironmentTranscript = (
       client.postProcess({ headers, payload: { transcript, draft, options } }),
   });
 
+/** Shortens a transcript on `prepared` itself; no provider sees it. */
+export const compactEnvironmentTranscript = (
+  prepared: PreparedConnection,
+  transcript: string,
+  canSend: () => boolean,
+) =>
+  request({
+    group: "voice",
+    prepared,
+    method: "POST",
+    path: (urls) => urls.compact(),
+    canSend,
+    run: ({ client, headers }) => client.compact({ headers, payload: { transcript } }),
+  });
+
 export const updateEnvironmentSpeechAcceleration = (
   prepared: PreparedConnection,
   acceleration: SpeechAcceleration,

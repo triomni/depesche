@@ -4,10 +4,21 @@
   const { createRequire } = await import("node:module");
   let session, ort;
   try {
-    ort = createRequire(workerData.baseUrl)("onnxruntime-node");
+    try {
+      ort = createRequire(workerData.baseUrl)("onnxruntime-node");
+    } catch (error) {
+      // There is no native runtime for Intel Macs, and it may not load on an old system.
+      if (!workerData.fallbackUrl) throw error;
+      const { readFile } = await import("node:fs/promises");
+      ort = await import(workerData.fallbackUrl);
+      ort.env.wasm.numThreads = 1;
+      ort.env.wasm.wasmBinary = await readFile(
+        new URL("ort-wasm-simd-threaded.wasm", workerData.fallbackUrl),
+      );
+    }
     ort.env.logLevel = "error";
     session = await ort.InferenceSession.create(workerData.modelPath, {
-      executionProviders: ["cpu"],
+      executionProviders: [ort.env.wasm?.wasmBinary ? "wasm" : "cpu"],
       graphOptimizationLevel: "all",
       intraOpNumThreads: 1,
       interOpNumThreads: 1,

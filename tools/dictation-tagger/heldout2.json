@@ -1,0 +1,105 @@
+[
+  [
+    "Ähm, füg mal auf der Startseite ein Suchfeld ein, und zwar ganz oben.",
+    "Füg auf der Startseite ein Suchfeld ein, und zwar ganz oben."
+  ],
+  [
+    "Kann man das eigentlich auch ohne Internet benutzen?",
+    "Kann man das eigentlich auch ohne Internet benutzen?"
+  ],
+  [
+    "Also ich hätte gern, dass die Schrift größer wird, aber nur in der Seitenleiste.",
+    "Ich hätte gern, dass die Schrift größer wird, aber nur in der Seitenleiste."
+  ],
+  ["Stell die Sprache auf Französisch, nein, auf Spanisch.", "Stell die Sprache auf Spanisch."],
+  [
+    "Der Test schlägt fehl, so wie gestern, also schau bitte nochmal in die Logs.",
+    "Der Test schlägt fehl, so wie gestern, also schau nochmal in die Logs."
+  ],
+  ["Bitte bitte nichts an der API ändern!", "Bitte nichts an der API ändern!"],
+  [
+    "Nimm entweder Postgres oder SQLite, je nachdem, was einfacher ist, aber auf keinen Fall MySQL.",
+    "Nimm entweder Postgres oder SQLite, je nachdem, was einfacher ist, aber auf keinen Fall MySQL."
+  ],
+  [
+    "Ist das denn jetzt fertig oder fehlt da noch was?",
+    "Ist das jetzt fertig oder fehlt da noch was?"
+  ],
+  [
+    "Okay, dann lass uns mal die Preise runden, und zwar auf zwei Nachkommastellen.",
+    "Dann lass uns die Preise runden, und zwar auf zwei Nachkommastellen."
+  ],
+  [
+    "Das Passwort muss mindestens acht, äh, zwölf Zeichen haben.",
+    "Das Passwort muss mindestens zwölf Zeichen haben."
+  ],
+  ["Schieb den den Filter nach rechts.", "Schieb den Filter nach rechts."],
+  ["Ich glaube nicht, dass das am Cache liegt.", "Ich glaube nicht, dass das am Cache liegt."],
+  [
+    "Würdest du bitte den Fehler in parser.py beheben und danach die Tests laufen lassen?",
+    "Den Fehler in parser.py beheben und danach die Tests laufen lassen."
+  ],
+  [
+    "Gut, dass du fragst, die Liste soll alphabetisch sortiert sein.",
+    "Gut, dass du fragst, die Liste soll alphabetisch sortiert sein."
+  ],
+  ["Halt dich bitte an den Styleguide.", "Halt dich an den Styleguide."],
+  ["Der Nutzer Max soll Admin werden, quatsch, Moritz.", "Der Nutzer Moritz soll Admin werden."],
+  ["Ja, aber erst nach dem Mittagessen.", "Ja, aber erst nach dem Mittagessen."],
+  ["Mach die Kachel so breit wie den Text.", "Mach die Kachel so breit wie den Text."],
+  [
+    "Warte mit dem Release, bis ich Bescheid sage.",
+    "Warte mit dem Release, bis ich Bescheid sage."
+  ],
+  [
+    "Zeig mir mal alle Bestellungen seit dem 3. Mai, nein, seit dem 13. Mai.",
+    "Zeig mir alle Bestellungen seit dem 13. Mai."
+  ],
+  [
+    "Uh, make the header sticky, but only on desktop, you know.",
+    "Make the header sticky, but only on desktop."
+  ],
+  ["Is it possible to sort this table by date?", "Is it possible to sort this table by date?"],
+  ["Can you hear me?", "Can you hear me?"],
+  ["Rename the table to customers, no, to clients.", "Rename the table to clients."],
+  [
+    "Okay so the page loads, but the images are, um, missing.",
+    "The page loads, but the images are missing."
+  ],
+  ["Do it like the old version did.", "Do it like the old version did."],
+  [
+    "The report is due on Friday, wait, on Thursday, so please hurry.",
+    "The report is due on Thursday, so hurry."
+  ],
+  [
+    "Well done, now add the same thing for tablets.",
+    "Well done, now add the same thing for tablets."
+  ],
+  ["Would you please add tests for the date parser?", "Add tests for the date parser."],
+  ["No, I said the left one.", "No, I said the left one."],
+  [
+    "I don't think we need this, so remove it unless it breaks the build.",
+    "I don't think we need this, so remove it unless it breaks the build."
+  ],
+  [
+    "Look at the logs from the last hour and tell me what went wrong.",
+    "Look at the logs from the last hour and tell me what went wrong."
+  ],
+  ["Set the timeout to thirty, I mean, sixty seconds.", "Set the timeout to sixty seconds."],
+  ["It has to work on on Safari as well.", "It has to work on Safari as well."],
+  ["Actually, never mind, leave it as it is.", "Actually, never mind, leave it as it is."],
+  ["Please ask me before you delete anything, okay?", "Ask me before you delete anything."],
+  ["That looks right, right next to the icon.", "That looks right, right next to the icon."],
+  [
+    "Use tabs, not spaces, and wrap at 100 characters.",
+    "Use tabs, not spaces, and wrap at 100 characters."
+  ],
+  [
+    "I need two buttons, sorry, three buttons, save, cancel and delete.",
+    "I need three buttons, save, cancel and delete."
+  ],
+  [
+    "Why is it so slow when there are only 20 rows?",
+    "Why is it so slow when there are only 20 rows?"
+  ]
+]

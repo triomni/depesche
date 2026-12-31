@@ -1,0 +1,319 @@
+/* The Depesche look: a chat list, bubbles on a wallpaper, and a floating panel.
+   chatStyle.ts sets the data attributes and variables this file reads. */
+
+/* An own accent wins over the theme's inline variables, hence !important. */
+html[data-chat-accent] {
+  --app-theme-accent: var(--dp-accent) !important;
+  --app-theme-accent-foreground: var(--dp-accent-foreground) !important;
+  --app-theme-focus: var(--dp-accent) !important;
+  --app-theme-message-action: var(--dp-accent) !important;
+  --app-theme-message-action-foreground: var(--dp-accent-foreground) !important;
+  --app-theme-message-action-hover: color-mix(in oklab, var(--dp-accent) 88%, black) !important;
+}
+
+/* -- Wallpaper ----------------------------------------------------------- */
+
+html {
+  --dp-wall-base: var(--background);
+  --dp-wall-1: transparent;
+  --dp-wall-2: transparent;
+  --dp-wall-3: transparent;
+  --dp-incoming: var(--card);
+  --dp-incoming-foreground: var(--foreground);
+  --dp-pattern: var(--dp-pattern-light, none);
+  --dp-pattern-ink: calc(var(--dp-pattern-opacity) * 0.24);
+}
+
+html[data-theme-id] {
+  --dp-incoming: var(--app-theme-surface-raised);
+}
+
+html.dark {
+  --dp-pattern: var(--dp-pattern-dark, none);
+  --dp-pattern-ink: calc(var(--dp-pattern-opacity) * 0.11);
+}
+
+html:not(.dark) {
+  --dp-wall-base: #d9e6f0;
+  --dp-wall-1: #bcd8ee;
+  --dp-wall-2: #dfe8d8;
+  --dp-wall-3: #cfdcf3;
+}
+html.dark {
+  --dp-wall-base: color-mix(in oklab, var(--background) 86%, black);
+  --dp-wall-1: color-mix(in oklab, var(--primary) 13%, transparent);
+  --dp-wall-3: color-mix(in oklab, var(--primary) 8%, transparent);
+}
+html:not(.dark):is(
+    [data-chat-tint="meadow"],
+    [data-chat-tint="theme"][data-theme-id="depesche-classic"]
+  ) {
+  --dp-wall-base: #c5d8a4;
+  --dp-wall-1: #dbddbb;
+  --dp-wall-2: #88b884;
+  --dp-wall-3: #d5d88d;
+}
+html:not(.dark)[data-chat-tint="lagoon"] {
+  --dp-wall-base: #a9d6dc;
+  --dp-wall-1: #c8e9df;
+  --dp-wall-2: #83bcd8;
+  --dp-wall-3: #b4d9f0;
+}
+html:not(.dark)[data-chat-tint="dusk"] {
+  --dp-wall-base: #cfc2e6;
+  --dp-wall-1: #e8cfe4;
+  --dp-wall-2: #aab4ea;
+  --dp-wall-3: #d5c4f2;
+}
+html:not(.dark)[data-chat-tint="peach"] {
+  --dp-wall-base: #f3d3bd;
+  --dp-wall-1: #f8e2c4;
+  --dp-wall-2: #eeb5b1;
+  --dp-wall-3: #f6cfae;
+}
+html:not(.dark)[data-chat-tint="graphite"] {
+  --dp-wall-base: #dcdfe2;
+  --dp-wall-1: #eceef0;
+  --dp-wall-2: #c9ced3;
+  --dp-wall-3: #e3e6e9;
+}
+html.dark[data-chat-tint="meadow"] {
+  --dp-wall-1: #2f6a3c66;
+  --dp-wall-2: #58743a40;
+  --dp-wall-3: #1f5b4a55;
+}
+html.dark[data-chat-tint="lagoon"] {
+  --dp-wall-1: #1d6f7a66;
+  --dp-wall-2: #1f5f9444;
+  --dp-wall-3: #17807455;
+}
+html.dark[data-chat-tint="dusk"] {
+  --dp-wall-1: #6a439066;
+  --dp-wall-2: #3b4aa050;
+  --dp-wall-3: #8a3f7a44;
+}
+html.dark[data-chat-tint="peach"] {
+  --dp-wall-1: #96553566;
+  --dp-wall-2: #8a3b4544;
+  --dp-wall-3: #92703a44;
+}
+html.dark[data-chat-tint="graphite"] {
+  --dp-wall-1: #ffffff0d;
+  --dp-wall-2: transparent;
+  --dp-wall-3: #ffffff08;
+}
+
+html[data-chat-look="bubbles"] :is([data-chat-canvas], [data-chat-style-preview]) {
+  isolation: isolate;
+  background:
+    radial-gradient(75% 65% at 12% 8%, var(--dp-wall-1), transparent 72%),
+    radial-gradient(70% 70% at 92% 40%, var(--dp-wall-2), transparent 72%),
+    radial-gradient(85% 60% at 30% 100%, var(--dp-wall-3), transparent 72%), var(--dp-wall-base);
+}
+html[data-chat-look="bubbles"] :is([data-chat-canvas], [data-chat-style-preview])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--dp-pattern);
+  background-size: var(--dp-pattern-size);
+  opacity: var(--dp-pattern-ink);
+}
+
+/* On the wallpaper, the row under the composer is a card of its own. */
+html[data-chat-look="bubbles"] [data-slot="composer-context-strip"] {
+  margin-top: 0.375rem;
+  padding-block: 0.25rem;
+  border-radius: 1rem;
+}
+
+/* -- Bubbles ------------------------------------------------------------- */
+
+[data-dp-bubble] {
+  position: relative;
+}
+html[data-chat-look="bubbles"] [data-dp-bubble] {
+  width: fit-content;
+  max-width: min(100%, 46rem);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--dp-bubble-radius);
+  color: var(--dp-incoming-foreground);
+  background: var(--dp-incoming);
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / 13%);
+}
+html[data-chat-look="bubbles"] [data-user-message-bubble].bg-message {
+  border-radius: var(--dp-bubble-radius);
+  padding: 0.5rem 0.75rem;
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / 13%);
+}
+html[data-chat-look="bubbles"] :is([data-dp-bubble], [data-user-message-bubble]) {
+  font-size: calc(1em * var(--dp-message-scale));
+}
+html[data-chat-look="bubbles"] :is([data-dp-bubble], [data-user-message-bubble]) .chat-markdown {
+  font-size: calc(var(--text-sm) * var(--dp-message-scale));
+}
+
+/* Tails sit on the last bubble of a run, on the speaker's side. */
+html[data-chat-look="bubbles"][data-chat-tails] [data-dp-bubble]:not([data-dp-grouped]) {
+  border-end-start-radius: 0;
+}
+html[data-chat-look="bubbles"][data-chat-tails]
+  [data-user-message-bubble].bg-message:not([data-dp-grouped]) {
+  border-end-end-radius: 0;
+}
+html[data-chat-look="bubbles"][data-chat-tails]
+  :is([data-dp-bubble], [data-user-message-bubble].bg-message):not([data-dp-grouped])::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 9px;
+  height: 17px;
+  background: inherit;
+  pointer-events: none;
+}
+html[data-chat-look="bubbles"][data-chat-tails] [data-dp-bubble]:not([data-dp-grouped])::after {
+  inset-inline-end: 100%;
+  clip-path: path("M9 0C9 8 6 13 0 16.4C4 17.4 7 17 9 17Z");
+}
+html[data-chat-look="bubbles"][data-chat-tails]
+  [data-user-message-bubble].bg-message:not([data-dp-grouped])::after {
+  inset-inline-start: 100%;
+  clip-path: path("M0 0C0 8 3 13 9 16.4C5 17.4 2 17 0 17Z");
+}
+[dir="rtl"] [data-dp-bubble]::after,
+[dir="rtl"] [data-user-message-bubble]::after {
+  scale: -1 1;
+}
+
+[data-dp="stamp"] {
+  display: none;
+}
+html[data-chat-look="bubbles"] [data-dp="stamp"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, currentColor 62%, transparent);
+  user-select: none;
+}
+
+/* Tails need room beside the lane, which clips at its edge. */
+html[data-chat-look="bubbles"] [data-dp-bubble] {
+  margin-inline-start: 0.625rem;
+}
+html[data-chat-look="bubbles"] [data-chat-canvas] [data-user-message-bubble] {
+  margin-inline-end: 0.625rem;
+}
+
+/* The wallpaper is the canvas's own background, so the conversation on it stays clear. */
+html[data-chat-look="bubbles"] [data-chat-canvas] > [data-workspace-area="conversation"] {
+  background: transparent;
+}
+
+/* Work steps are the service messages of a chat: quiet, each on its own plate. */
+html[data-chat-look="bubbles"]
+  [data-chat-canvas]
+  :is(
+    [data-timeline-row-kind^="work"],
+    [data-timeline-row-kind="thinking"],
+    [data-timeline-row-kind="turn-fold"],
+    [data-timeline-row-kind="assistant-meta"],
+    [data-timeline-row-kind="context-compaction"]
+  ) {
+  padding-inline-start: 0.625rem;
+  padding-bottom: 0.25rem;
+}
+html[data-chat-look="bubbles"]
+  [data-chat-canvas]
+  :is(
+    [data-timeline-row-kind^="work"],
+    [data-timeline-row-kind="thinking"],
+    [data-timeline-row-kind="turn-fold"],
+    [data-timeline-row-kind="assistant-meta"],
+    [data-timeline-row-kind="context-compaction"]
+  )
+  > :not(:has([data-v2-item-type="approval_request"], [data-v2-item-type="user_input_request"])) {
+  width: fit-content;
+  max-width: min(100%, 46rem);
+  min-width: 0;
+  padding: 0.125rem 0.625rem;
+  border-width: 0;
+  border-radius: min(var(--dp-bubble-radius), 0.875rem);
+  background: color-mix(in oklab, var(--dp-incoming) 72%, transparent);
+}
+
+/* -- Chat list ----------------------------------------------------------- */
+
+[data-dp="avatar"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: linear-gradient(var(--dp-avatar-from), var(--dp-avatar-to));
+}
+
+html[data-chat-list="chats"] [data-dp-chat-row] {
+  border-radius: 0.75rem;
+}
+html[data-chat-list="chats"] [data-dp-chat-row].bg-sidebar-row-active {
+  --dp-on-active: #ffffff;
+  color: var(--dp-on-active);
+}
+html[data-chat-list="chats"]
+  [data-dp-chat-row].bg-sidebar-row-active
+  :is(
+    [data-dp="chat-title"] *,
+    [data-dp="chat-preview"],
+    [data-dp="chat-preview"] *,
+    [data-dp="chat-sender"],
+    .text-secondary-label
+  ) {
+  color: color-mix(in oklab, var(--dp-on-active) 92%, transparent);
+}
+/* Status colors are picked for the panel, not for the accent behind the open chat. */
+html[data-chat-list="chats"]
+  [data-dp-chat-row].bg-sidebar-row-active
+  .group\/sidebar-status-slot
+  :is(span, svg) {
+  color: inherit;
+}
+[data-dp="chat-sep"] {
+  position: absolute;
+  inset-inline: 4.25rem 0.5rem;
+  bottom: -0.125rem;
+  height: 1px;
+  background: var(--sidebar-border);
+  opacity: 0.7;
+}
+
+/* -- Folder tabs --------------------------------------------------------- */
+
+[data-dp="folders"] {
+  scrollbar-width: none;
+}
+[data-dp="folders"]::-webkit-scrollbar {
+  display: none;
+}
+
+/* -- Bottom tab bar ------------------------------------------------------ */
+
+html[data-chat-list="chats"] [data-dp="tabbar"] {
+  border-radius: 9999px;
+  padding: 0.1875rem;
+  background: color-mix(in oklab, var(--sidebar-control-surface) 88%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sidebar-foreground) 7%, transparent),
+    0 4px 14px rgb(0 0 0 / 12%);
+}
+html[data-chat-list="chats"] [data-dp="tabbar"] > ul {
+  justify-content: space-between;
+}

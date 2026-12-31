@@ -5,7 +5,7 @@ import { runLocalSynthesisWorker } from "../speech/localSynthesisWorker.ts";
 import { runNativeSpeechWorker } from "../speech/native.ts";
 
 export const speechWorkerCommand = Command.make("__speech-worker", {
-  mode: Argument.Literals("mode", ["discover", "model", "synthesis"]),
+  mode: Argument.Literals("mode", ["discover", "model", "tinyasr", "synthesis"]),
   moduleUrl: Argument.String("module-url").pipe(Argument.optional),
 }).pipe(
   Command.unlisted,

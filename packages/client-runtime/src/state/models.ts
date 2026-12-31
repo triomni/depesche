@@ -212,6 +212,11 @@ export interface EnvironmentThreadShell {
   readonly id: ThreadId;
   readonly projectId: ProjectId;
   readonly title: string;
+  /** The start of the last finished message, for list previews. Older servers send none. */
+  readonly latestMessage?: Pick<
+    NonNullable<OrchestrationV2ThreadShell["latestVisibleMessage"]>,
+    "role" | "text"
+  > | null;
   readonly providerInstanceId: ProviderInstanceId;
   readonly modelSelection: OrchestrationV2ThreadShell["modelSelection"];
   readonly runtimeMode: OrchestrationV2ThreadShell["runtimeMode"];
@@ -417,6 +422,9 @@ export function presentThreadShell(
     latestRun,
     runtime,
     blockedOnThreadWait: thread.blockedOnThreadWait ?? false,
+    latestMessage: thread.latestVisibleMessage
+      ? { role: thread.latestVisibleMessage.role, text: thread.latestVisibleMessage.text }
+      : null,
     latestUserMessageAt: nullableIso(thread.latestUserMessageAt),
     ...(thread.latestUserAuthoredMessageAt === undefined
       ? {}

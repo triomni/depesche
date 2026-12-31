@@ -1841,6 +1841,19 @@ export function VoiceSettingsPanel() {
           </div>
         </SettingsRow>
         <SettingsRow
+          {...setting("speech-compact")}
+          title={gt`Shorten dictations`}
+          devicePreference
+          description={gt`A small model on this machine removes empty words and corrects what you took back, so agents read less. Works in German and English.`}
+          control={
+            <Switch
+              aria-label={gt`Shorten dictations`}
+              checked={settings.speechCompact}
+              onCheckedChange={(checked) => void updateClientSettings({ speechCompact: checked })}
+            />
+          }
+        />
+        <SettingsRow
           {...setting("speech-post-processing")}
           title={gt`Clean up transcripts`}
           devicePreference

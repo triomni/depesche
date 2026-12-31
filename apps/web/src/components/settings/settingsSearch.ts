@@ -385,6 +385,48 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("colors borders interface")],
   },
   {
+    id: "chat-accent",
+    title: msg("Accent color"),
+    to: "/settings/appearance",
+    searchTerms: [msg("highlight colour blue green buttons links")],
+  },
+  {
+    id: "chat-look",
+    title: msg("Messages"),
+    to: "/settings/appearance",
+    searchTerms: [msg("bubbles minimal plain chat")],
+  },
+  {
+    id: "chat-wallpaper",
+    title: msg("Wallpaper"),
+    to: "/settings/appearance",
+    searchTerms: [msg("background pattern morse image tint color")],
+  },
+  {
+    id: "chat-bubble-corners",
+    title: msg("Bubble corners"),
+    to: "/settings/appearance",
+    searchTerms: [msg("radius rounded tails")],
+  },
+  {
+    id: "chat-message-size",
+    title: msg("Message size"),
+    to: "/settings/appearance",
+    searchTerms: [msg("text font size zoom")],
+  },
+  {
+    id: "chat-list-style",
+    title: msg("Thread list"),
+    to: "/settings/appearance",
+    searchTerms: [msg("sidebar avatars chats cards preview")],
+  },
+  {
+    id: "chat-folders",
+    title: msg("Folder tabs"),
+    to: "/settings/appearance",
+    searchTerms: [msg("projects sidebar tabs folders")],
+  },
+  {
     // Prefixed because the slider control already owns the `glass-opacity` id.
     id: "setting-glass-opacity",
     title: msg("Glass opacity"),
@@ -779,6 +821,12 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Remove filler words"),
     to: "/settings/voice",
     searchTerms: [msg("voice speech transcription hesitation um uh cleanup")],
+  },
+  {
+    id: "speech-compact",
+    title: msg("Shorten dictations"),
+    to: "/settings/voice",
+    searchTerms: [msg("voice speech tokens compact rewrite local model filler correction")],
   },
   {
     id: "speech-post-processing",
@@ -1206,12 +1254,6 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
-  },
-  {
     id: "welcome-page",
     title: msg("Welcome page"),
     to: "/settings/about",
@@ -1219,10 +1261,10 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
   },
   {
-    id: "privacy-policy",
-    title: msg("Privacy policy"),
+    id: "about-fork",
+    title: msg("About this fork"),
     to: "/settings/about",
-    searchTerms: [msg("Legal"), msg("telemetry analytics usage data tracking legal opt out")],
+    searchTerms: [msg("Legal"), msg("T3 Code source unofficial license credits")],
   },
   {
     id: "telemetry-export",
@@ -1491,7 +1533,7 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "pull-request-links-open-in-app",
-    title: msg("Open pull requests in T3 Code"),
+    title: msg("Open pull requests in Depesche"),
     to: "/settings/diffs",
     searchTerms: [
       `pr commit links ${SOURCE_CONTROL_HOST_LABELS} browser external click default pull request view panel`,

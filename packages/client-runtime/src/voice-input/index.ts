@@ -15,6 +15,7 @@ export {
 } from "./controller.ts";
 export {
   cancelEnvironmentSpeechModelDownload,
+  compactEnvironmentTranscript,
   downloadEnvironmentSpeechModel,
   getEnvironmentSpeechModels,
   getCloudSpeechKeys,

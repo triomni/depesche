@@ -31,6 +31,7 @@ import {
   failEnvironmentInvalidRequest,
   requireEnvironmentScope,
 } from "../auth/http.ts";
+import * as CompactDictation from "./compact/CompactDictation.ts";
 import * as SpeechPostProcessing from "./postProcessing.ts";
 import * as CloudSpeech from "./CloudSpeech.ts";
 import * as OpenRouterSignIn from "./OpenRouterSignIn.ts";
@@ -186,6 +187,7 @@ export const speechHttpApiLayer = HttpApiBuilder.group(
           }),
         );
     const postProcessing = yield* SpeechPostProcessing.SpeechPostProcessing;
+    const compactDictation = yield* CompactDictation.CompactDictation;
     const guard = Effect.fnUntraced(function* (
       endpoint: string,
       scope: AuthEnvironmentScope = AuthOrchestrationOperateScope,
@@ -343,7 +345,7 @@ export const speechHttpApiLayer = HttpApiBuilder.group(
           if (callbackUrl !== null && !isOpenRouterCallback(callbackUrl))
             return yield* failEnvironmentInvalidRequest("invalid_command");
           const { label } = yield* environment.getDescriptor;
-          return yield* openRouter.start({ callbackUrl, label: `T3 Code (${label})` });
+          return yield* openRouter.start({ callbackUrl, label: `Depesche (${label})` });
         }),
       )
       .handle(
@@ -373,10 +375,10 @@ export const speechHttpApiLayer = HttpApiBuilder.group(
             signInPage(
               signedIn ? "Signed in to OpenRouter" : "OpenRouter sign-in didn’t finish",
               signedIn
-                ? "Return to T3 Code. You can close this tab."
+                ? "Return to Depesche. You can close this tab."
                 : outcome?._tag === "Failure"
                   ? outcome.failure.message
-                  : "OpenRouter didn’t send a sign-in. Return to T3 Code and sign in again.",
+                  : "OpenRouter didn’t send a sign-in. Return to Depesche and sign in again.",
             ),
             {
               status: signedIn ? 200 : 400,
@@ -534,6 +536,17 @@ export const speechHttpApiLayer = HttpApiBuilder.group(
               ),
             );
         }),
+      )
+      .handle(
+        "compact",
+        Effect.fn("environment.voice.compact")(function* (args) {
+          yield* guard(args.endpoint.identifier);
+          return { text: yield* compactDictation.compact(args.payload.transcript) };
+        }),
       );
   }),
-).pipe(Layer.provide(bodyLimit), Layer.provide(SpeechPostProcessing.layer));
+).pipe(
+  Layer.provide(bodyLimit),
+  Layer.provide(SpeechPostProcessing.layer),
+  Layer.provide(CompactDictation.layer),
+);

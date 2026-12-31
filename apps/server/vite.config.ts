@@ -124,6 +124,28 @@ export default mergeConfig(
           },
         },
         {
+          // The dictation model is read as a file: inlined, it would stay in memory for good.
+          name: "depesche:speech-compact",
+          writeBundle({ dir }) {
+            if (packExecutable || !dir) return;
+            NodeFS.cpSync(
+              NodePath.join(sourceDir, "speech/compact/model"),
+              NodePath.join(dir, "speech-compact"),
+              { recursive: true },
+            );
+            // Runs the model where onnxruntime-node has no library, such as on Intel Macs.
+            for (const file of [
+              "ort.node.min.mjs",
+              "ort-wasm-simd-threaded.mjs",
+              "ort-wasm-simd-threaded.wasm",
+            ])
+              NodeFS.copyFileSync(
+                NodePath.join(sourceDir, "../node_modules/onnxruntime-web/dist", file),
+                NodePath.join(dir, "speech-compact", file),
+              );
+          },
+        },
+        {
           // The web client beside the bundle already ships these engines.
           name: "t3code:office-engines",
           transform: {

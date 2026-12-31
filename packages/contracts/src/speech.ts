@@ -254,7 +254,7 @@ export const EnvironmentSpeechModel = Schema.Struct({
   active: Schema.Boolean,
   state: EnvironmentSpeechModelState,
   downloaded: Schema.optionalKey(Schema.Finite),
-  /** The file outside T3 Code's model folder this model is used from. */
+  /** The file outside Depesche's model folder this model is used from. */
   linkedFrom: Schema.optionalKey(Schema.String),
 });
 export type EnvironmentSpeechModel = typeof EnvironmentSpeechModel.Type;
@@ -397,6 +397,11 @@ export const EnvironmentSpeechPostProcessingRequest = Schema.Struct({
 export type EnvironmentSpeechPostProcessingRequest =
   typeof EnvironmentSpeechPostProcessingRequest.Type;
 export const EnvironmentSpeechPostProcessingResult = Schema.Struct({ text: Schema.String });
+
+/** Shortens a transcript with the small model on the environment's own machine. */
+export const EnvironmentSpeechCompactRequest = Schema.Struct({
+  transcript: Schema.String.check(Schema.isMaxLength(100_000)),
+});
 
 export const DEFAULT_SPEECH_POST_PROCESSING_PROMPT = `Clean this speech-to-text transcript. Fix punctuation, capitalization, and obvious spelling errors. Convert spoken numbers and punctuation where appropriate. Remove hesitation sounds and filler words, except when they contribute to the speaker's meaning. For example, keep words such as "like" when they serve a purpose in the sentence, and keep repetition used for emphasis.
 

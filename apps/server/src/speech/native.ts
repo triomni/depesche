@@ -1,14 +1,21 @@
 // oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-timers -- native inference and IPC cleanup need killable Promise boundaries outside the Effect runtime.
 import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodeSea from "node:sea";
+import * as NodeZlib from "node:zlib";
 import type { SpeechStreamText } from "@t3tools/contracts/speech";
 import { createSpeechAudio } from "./audio.ts";
 import { rawAsset } from "../rawAsset.ts";
+import { isTinyAsrPack } from "./tinyasr/catalog.ts";
 
 const entry =
   `const createSpeechAudio = ${createSpeechAudio.toString()};\n` +
   rawAsset("speech/dictation.raw.mjs");
+
+const tinyAsrEntry = rawAsset("speech/tinyasr/worker.raw.mjs");
+
+type SpeechWorkerMode = "discover" | "model" | "tinyasr";
 
 type Reply = {
   readonly type: "t3-speech-reply";
@@ -19,6 +26,7 @@ type Reply = {
   readonly supportsLongForm?: boolean;
   readonly supportsTranslation?: boolean;
   readonly supportsVocabulary?: boolean;
+  readonly supportsHints?: boolean;
   readonly backend?: string;
   readonly languages?: unknown;
   readonly revision?: number;
@@ -27,12 +35,20 @@ type Reply = {
 
 // transcribe-cpp has an import-only export. Load its disk entry with require so
 // Node SEA can reach it, including its native dependencies.
+/** The Base64 text inside the engine module, which is data and never runs as code. */
+const tinyAsrEngine = () => rawAsset("speech/tinyasr/wasm.raw.js").split('"')[1]!;
 const loaderEntry = rawAsset("speech/loadSpeech.raw.mjs");
 
 const discoveryEntry = rawAsset("speech/discoverSpeech.raw.mjs");
 
-export async function runNativeSpeechWorker(mode: "discover" | "model", moduleUrl?: string) {
+export async function runNativeSpeechWorker(mode: SpeechWorkerMode, moduleUrl?: string) {
   if (!process.send) throw new Error("Speech workers require an IPC channel.");
+  if (mode === "tinyasr") {
+    // A function body cannot hold imports; the two built-ins are passed in instead.
+    const body = tinyAsrEntry.replace(/^import \* as .*$/gmu, "");
+    new Function("NodeFS", "NodeZlib", body)(NodeFS, NodeZlib);
+    return;
+  }
   const run = new Function(
     "baseUrl",
     "moduleUrl",
@@ -41,8 +57,9 @@ export async function runNativeSpeechWorker(mode: "discover" | "model", moduleUr
   await run(import.meta.url, moduleUrl);
 }
 
-function speechWorkerArgs(mode: "discover" | "model", moduleUrl?: string) {
+function speechWorkerArgs(mode: SpeechWorkerMode, moduleUrl?: string) {
   if (NodeSea.isSea()) return ["__speech-worker", mode, ...(moduleUrl ? [moduleUrl] : [])];
+  if (mode === "tinyasr") return ["--input-type=module", "-e", tinyAsrEntry];
   // Normal Node and Electron hosts can evaluate the same entry without a sibling artifact.
   const loader = `const baseUrl = ${JSON.stringify(import.meta.url)};
     const moduleUrl = process.argv[1];${loaderEntry}`;
@@ -119,11 +136,20 @@ export async function loadNativeSpeechModel(
   moduleUrl?: string,
   acceleration = "auto",
   vadPath?: string,
+  /** The other files of a model that is more than one. */
+  companions: ReadonlyArray<string> = [],
 ) {
   try {
-    return await loadNativeSpeechModelOnce(path, signal, moduleUrl, acceleration, vadPath);
+    return await loadNativeSpeechModelOnce(
+      path,
+      signal,
+      moduleUrl,
+      acceleration,
+      vadPath,
+      companions,
+    );
   } catch (error) {
-    if (acceleration !== "auto" || signal.aborted) throw error;
+    if (acceleration !== "auto" || signal.aborted || isTinyAsrPack(path)) throw error;
     return await loadNativeSpeechModelOnce(path, signal, moduleUrl, "cpu", vadPath);
   }
 }
@@ -134,18 +160,24 @@ async function loadNativeSpeechModelOnce(
   moduleUrl?: string,
   acceleration = "auto",
   vadPath?: string,
+  companions: ReadonlyArray<string> = [],
 ) {
   signal.throwIfAborted();
-  const child = NodeChildProcess.spawn(process.execPath, speechWorkerArgs("model"), {
-    stdio: ["ignore", "ignore", "pipe", "ipc"],
-    serialization: "advanced",
-    env: {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: "1",
-      // Backend registration can initialize drivers even when model placement is CPU.
-      ...(acceleration === "cpu" ? { TRANSCRIBE_BACKENDS: "cpu" } : {}),
+  const tinyAsr = isTinyAsrPack(path);
+  const child = NodeChildProcess.spawn(
+    process.execPath,
+    speechWorkerArgs(tinyAsr ? "tinyasr" : "model"),
+    {
+      stdio: ["ignore", "ignore", "pipe", "ipc"],
+      serialization: "advanced",
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: "1",
+        // Backend registration can initialize drivers even when model placement is CPU.
+        ...(acceleration === "cpu" ? { TRANSCRIBE_BACKENDS: "cpu" } : {}),
+      },
     },
-  });
+  );
   let stopped = false;
   let pending: ReturnType<typeof Promise.withResolvers<Reply>> | undefined;
   const exited = Promise.withResolvers<void>();
@@ -212,6 +244,8 @@ async function loadNativeSpeechModelOnce(
       moduleUrl,
       acceleration,
       vadPath,
+      // Sent rather than embedded: a Windows command line holds only 32 KB.
+      ...(tinyAsr ? { companions, wasm: tinyAsrEngine() } : {}),
       // The library default is a thread per core, and those threads spin while they wait on
       // each other, so a decode on a machine busy with agents slows down several times over.
       // Half the cores avoids most of that at a modest cost when the machine is idle.
@@ -230,6 +264,8 @@ async function loadNativeSpeechModelOnce(
     supportsLongForm: loaded.supportsLongForm === true,
     supportsTranslation: loaded.supportsTranslation === true,
     supportsVocabulary: loaded.supportsVocabulary === true,
+    /** Takes the vocabulary as a hint only, so custom words still need the text corrector. */
+    supportsHints: loaded.supportsHints === true,
     begin: async (options: NativeSpeechOptions, filterSilence: boolean, vadPath?: string) => {
       await send({ kind: "begin", options, filterSilence, vadPath });
     },

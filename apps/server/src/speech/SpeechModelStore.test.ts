@@ -253,7 +253,7 @@ it.effect("links a verified model file from another folder and never deletes it"
     expect(yield* h.store.linkedFrom(h.model)).toBe(existing);
     expect(yield* h.store.installedPath(h.model)).toBe(h.stale);
     expect(h.requests).toHaveLength(0);
-    // Pointing at T3 Code's own folder must not turn the link into a link to itself.
+    // Pointing at Depesche's own folder must not turn the link into a link to itself.
     expect(yield* h.store.link([h.model], h.directory)).toEqual([]);
     expect(yield* h.store.installedPath(h.model)).toBe(h.stale);
 
@@ -389,4 +389,28 @@ it.effect("discards an oversized partial file instead of sending an unsatisfiabl
     expect([...(yield* h.fs.readFile(installed))]).toEqual([...bytes]);
     expect(yield* h.fs.exists(partial)).toBe(false);
   }).pipe(Effect.provide(dependencies)),
+);
+
+it.effect("installs a model of several files as one and keeps files another model shares", () =>
+  Effect.gen(function* () {
+    const h = yield* harness;
+    h.bodies.current = () => Stream.succeed(bytes);
+    const part = (filename: string) => ({ ...h.model, filename });
+    const pack = { ...h.model, size: bytes.length * 2, parts: [part("de.pack"), part("vad.pack")] };
+    expect(yield* h.store.isReady(pack)).toBe(false);
+    const progress: number[] = [];
+    const first = yield* h.store.download(pack, {
+      onProgress: (downloaded) => progress.push(downloaded),
+    });
+    expect(first.endsWith("de.pack")).toBe(true);
+    expect(progress).toEqual(progress.toSorted((left, right) => left - right));
+    expect(progress.at(-1)).toBe(pack.size);
+    expect(yield* h.store.isReady(pack)).toBe(true);
+    expect(yield* h.store.installedPath(pack)).toBe(first);
+
+    yield* h.store.remove(pack, new Set(["vad.pack"]));
+    expect(yield* h.store.isReady(pack)).toBe(false);
+    expect(yield* h.store.installedPath(pack)).toBeUndefined();
+    expect(yield* h.store.isReady(part("vad.pack"))).toBe(true);
+  }).pipe(Effect.scoped, Effect.provide(dependencies)),
 );

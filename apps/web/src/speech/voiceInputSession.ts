@@ -1,4 +1,5 @@
 import {
+  compactEnvironmentTranscript,
   postProcessEnvironmentTranscript,
   VoiceInputController,
   resolveVoiceInputState,
@@ -157,8 +158,12 @@ export class VoiceInputSession {
           readonly cleanup: SpeechPostProcessingOptions | null;
           readonly cleanupGrant: string | null;
           readonly cleanupPrepared: PreparedConnection | null;
+          /** Where to shorten the transcript, or null to keep every word. */
+          readonly compactPrepared: PreparedConnection | null;
         }
       | undefined;
+    /** The last shortened transcript, until it is in the draft and can be offered back. */
+    let shortened: { readonly spoken: string; readonly text: string } | null = null;
     const platformInput = {
       hasAudioConsent,
       getStatusListener: () => this.onSpeechStatus,
@@ -181,6 +186,10 @@ export class VoiceInputSession {
         recordingPreferences = {
           cleanupGrant,
           cleanupPrepared: context.cleanupPrepared,
+          compactPrepared:
+            context.cleanup && settings.speechCompact
+              ? (key.prepared ?? context.cleanupPrepared)
+              : null,
           cleanup: cleanupEnabled
             ? {
                 speechCustomWords,
@@ -221,9 +230,9 @@ export class VoiceInputSession {
           },
         })
       : createAppleSpeechVoiceInputPlatform(platformInput);
-    const postProcess: NonNullable<VoiceInputControllerDependencies["postProcess"]> = (
-      transcript,
-      options,
+    const cleanUp = (
+      transcript: string,
+      options: Parameters<NonNullable<VoiceInputControllerDependencies["postProcess"]>>[1],
     ) => {
       const preferences = recordingPreferences;
       if (
@@ -247,6 +256,52 @@ export class VoiceInputSession {
         ),
         options,
       ).then((result) => result.text);
+    };
+    const postProcess: NonNullable<VoiceInputControllerDependencies["postProcess"]> = (
+      transcript,
+      options,
+    ) => {
+      shortened = null;
+      const cleaned = cleanUp(transcript, options);
+      const prepared = recordingPreferences?.compactPrepared;
+      if (!prepared) return cleaned;
+      return (cleaned ?? Promise.resolve(transcript)).then((spoken) =>
+        runEnvironmentSpeech(
+          compactEnvironmentTranscript(prepared, spoken, hasAudioConsent),
+          options,
+        ).then(
+          ({ text }) => {
+            if (!options.signal.aborted && text !== spoken) shortened = { spoken, text };
+            return text;
+          },
+          // An older or unreachable server only costs the shortening, not the dictation.
+          () => spoken,
+        ),
+      );
+    };
+    const offerOriginal = async (target: VoiceInputTarget, draftText: string) => {
+      const change = shortened;
+      shortened = null;
+      if (!change || this.pendingSubmission || !draftText.includes(change.text)) return;
+      const m = await getMessages();
+      toastManager.add({
+        type: "info",
+        title: m(msg("Dictation shortened")),
+        timeout: 15_000,
+        actionProps: {
+          children: m(msg("Use original")),
+          onClick: () => {
+            const draft = target.readDraft();
+            const at = draft?.text.lastIndexOf(change.text) ?? -1;
+            if (!draft || at < 0) return;
+            const end = at + change.spoken.length;
+            target.commitDraft(
+              draft.text.slice(0, at) + change.spoken + draft.text.slice(at + change.text.length),
+              { start: end, end },
+            );
+          },
+        },
+      });
     };
     this.controller = new VoiceInputController({
       retryFailedRecording: true,
@@ -298,6 +353,7 @@ export class VoiceInputSession {
       commitDraft: (text, selection) => {
         const ownerKey = this.target?.ownerKey ?? null;
         this.target?.commitDraft(text, selection);
+        if (this.target) void offerOriginal(this.target, text);
         if (ownerKey !== null && this.pendingSubmission?.ownerKey === ownerKey) {
           this.pendingSubmission.text = text;
         }

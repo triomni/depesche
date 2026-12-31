@@ -277,6 +277,9 @@ import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
+import { useChatStyle } from "../depesche/chatStyle";
+import { ChatFolderTabs } from "../depesche/ChatFolderTabs";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
   composerDraftHasUserContent,
@@ -1310,6 +1313,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ? chosenProjectScope
     : resolveProjectScope(widenedProjectScopeKeys);
   const projectScopeKey = JSON.stringify([projectScopeKeys, excludedIds]);
+  const chatStyle = useChatStyle();
+  const showFolderTabs = chatStyle.folders && scopeGroups.length > 1 && showThreadList;
+  const unreadThreads = showFolderTabs
+    ? threads.filter((thread) => thread.archivedAt === null && hasUnseenCompletion(thread))
+    : [];
+  const chatFolders = showFolderTabs
+    ? scopeGroups.map((group) => ({
+        key: group.projectKey,
+        label: group.displayName,
+        unread: unreadThreads.filter((thread) =>
+          group.memberProjectRefs.some(
+            (ref) =>
+              ref.environmentId === thread.environmentId && ref.projectId === thread.projectId,
+          ),
+        ).length,
+      }))
+    : [];
   const changeEnvironmentFilter = useStableCallback((next: ReadonlySet<EnvironmentId>) => {
     const keys = filterSidebarProjectScopeKeysByEnvironment({
       groups: projectGroups,
@@ -3847,7 +3867,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               searchHighlight={searchHighlight}
               onClearSearch={clearThreadSearch}
             />
-            {scopedProjectGroups.length > 0 && !showEmptyState ? (
+            {showFolderTabs ? (
+              <ChatFolderTabs
+                folders={chatFolders}
+                selectedKeys={projectScopeKeys}
+                totalUnread={unreadThreads.length}
+                onSelect={setProjectScopeKeys}
+              />
+            ) : scopedProjectGroups.length > 0 && !showEmptyState ? (
               <div className="mt-1 flex px-2">
                 <SharedTooltipTrigger
                   label={<T>Show all projects</T>}

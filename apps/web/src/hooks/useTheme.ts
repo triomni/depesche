@@ -41,7 +41,7 @@ type DesktopThemeBridge = Pick<DesktopBridge, "setTheme">;
 const STORAGE_KEY = "t3code:theme";
 const MEDIA_QUERY = "(prefers-color-scheme: dark)";
 const DEFAULT_THEME_SNAPSHOT: ThemeSnapshot = {
-  theme: "system",
+  theme: "depesche",
   resolvedTheme: "light",
   systemDark: false,
   followSystem: true,
@@ -160,6 +160,15 @@ function isThemePreferenceMode(value: string | null): value is ThemePreferenceMo
   return value === "light" || value === "dark" || value === "system";
 }
 
+function hasStoredTheme(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function readAppearanceModePreference(
   theme: Theme,
   onReadFailure?: () => void,
@@ -174,6 +183,8 @@ export function readAppearanceModePreference(
   }
 
   if (readStoredFollowSystem(theme, onReadFailure)) return "system";
+  // Nobody has chosen a theme yet, so the default one follows the system.
+  if (!hasStoredTheme()) return "system";
   return getThemePreferenceMode(theme) ?? "light";
 }
 

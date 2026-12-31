@@ -33,6 +33,7 @@ const makeHarness = (initialModelId = PRIMARY_MODEL_ID) => {
     backend: "Vulkan0",
     supportsStreaming: true,
     supportsLongForm: false,
+    supportsHints: false,
     supportsTranslation: true,
     supportsVocabulary: false,
     languages: ["en", "fr"] as string[],

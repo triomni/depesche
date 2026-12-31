@@ -1,0 +1,56 @@
+[
+  [
+    "Also gut, dann mach halt den Zähler auf hundert statt auf fünfzig.",
+    "Dann mach den Zähler auf hundert statt auf fünfzig."
+  ],
+  [
+    "Das Menü öffnet sich gut, aber es schließt sich nicht, also muss da ein Fehler sein.",
+    "Das Menü öffnet sich gut, aber es schließt sich nicht, also muss da ein Fehler sein."
+  ],
+  [
+    "Ähm, können wir das irgendwie so machen, dass es nur Admins sehen?",
+    "Können wir das irgendwie so machen, dass es nur Admins sehen?"
+  ],
+  [
+    "Änder den Titel zu Übersicht, nein, zu Verlauf, und lass den Rest.",
+    "Änder den Titel zu Verlauf, und lass den Rest."
+  ],
+  ["Ich hab gesagt, nein, das will ich nicht.", "Ich hab gesagt, nein, das will ich nicht."],
+  [
+    "Wenn der Akku unter 20 Prozent ist, warte, bis er lädt.",
+    "Wenn der Akku unter 20 Prozent ist, warte, bis er lädt."
+  ],
+  [
+    "Kannst du bitte prüfen, ob die Mails überhaupt rausgehen?",
+    "Kannst du prüfen, ob die Mails überhaupt rausgehen?"
+  ],
+  ["Das ist mal gelaufen und mal nicht.", "Das ist mal gelaufen und mal nicht."],
+  ["Rechne drei mal vier und zeig das Ergebnis.", "Rechne drei mal vier und zeig das Ergebnis."],
+  ["Die Datei heißt halt.txt und liegt in tmp.", "Die Datei heißt halt.txt und liegt in tmp."],
+  ["Bau das bitte ohne neue Abhängigkeiten, ja?", "Bau das ohne neue Abhängigkeiten."],
+  [
+    "Öffne das Fenster nicht automatisch, sondern erst, äh, nach dem Klick.",
+    "Öffne das Fenster nicht automatisch, sondern erst, nach dem Klick."
+  ],
+  ["Hey, so I tried it again and it still crashes.", "I tried it again and it still crashes."],
+  ["Turn it off, no, leave it on, but make it quieter.", "Leave it on, but make it quieter."],
+  ["The answer to that is no, sorry.", "The answer to that is no, sorry."],
+  [
+    "Wait for the upload, then show a green check.",
+    "Wait for the upload, then show a green check."
+  ],
+  [
+    "You know what I mean, the thing with the arrows.",
+    "You know what I mean, the thing with the arrows."
+  ],
+  ["Move it two pixels to the left, um, no, to the right.", "Move it two pixels to the right."],
+  [
+    "Okay is the label of the button, not Confirm.",
+    "Okay is the label of the button, not Confirm."
+  ],
+  ["Would you rather use a map or a list here?", "Would you rather use a map or a list here?"],
+  ["I want you to know that the tests are flaky.", "I want you to know that the tests are flaky."],
+  ["Make the text like twenty percent bigger, please.", "Make the text twenty percent bigger."],
+  ["It works well on Android, so only fix iOS.", "It works well on Android, so only fix iOS."],
+  ["Never store the token, not even in memory.", "Never store the token, not even in memory."]
+]

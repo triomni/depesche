@@ -1,5 +1,6 @@
 import type { EnvironmentSpeechModel } from "@t3tools/contracts/speech";
 import catalog from "./catalog.json" with { type: "json" };
+import { TINYASR_MODEL_ID, TINYASR_MODELS } from "./tinyasr/catalog.ts";
 
 export type SpeechModel = {
   readonly id: string;
@@ -19,6 +20,10 @@ export type SpeechModel = {
   readonly supportsTranslation: boolean;
   /** Files earlier catalogs installed under this id; they stay usable after a catalog update. */
   readonly superseded?: ReadonlyArray<Pick<SpeechModel, "size" | "sha256">>;
+  /** Every file of a model that is more than one, the first being `filename`. */
+  readonly parts?: ReadonlyArray<
+    Pick<SpeechModel, "id" | "filename" | "revision" | "size" | "sha256">
+  >;
 };
 
 const SUPERSEDED_FILES: Readonly<Partial<Record<string, NonNullable<SpeechModel["superseded"]>>>> =
@@ -33,12 +38,15 @@ const SUPERSEDED_FILES: Readonly<Partial<Record<string, NonNullable<SpeechModel[
   };
 
 // Scores remain required by the wire schema but are not displayed.
-export const SPEECH_MODELS: readonly SpeechModel[] = catalog.models.map((model) => {
-  const superseded = SUPERSEDED_FILES[model.id];
-  return { ...model, accuracy: 0, speed: 0, ...(superseded ? { superseded } : {}) };
-});
+export const SPEECH_MODELS: readonly SpeechModel[] = [
+  ...TINYASR_MODELS,
+  ...catalog.models.map((model) => {
+    const superseded = SUPERSEDED_FILES[model.id];
+    return { ...model, accuracy: 0, speed: 0, ...(superseded ? { superseded } : {}) };
+  }),
+];
 
-export const DEFAULT_SPEECH_MODEL_ID = "handy-computer/parakeet-unified-en-0.6b-gguf";
+export const DEFAULT_SPEECH_MODEL_ID = TINYASR_MODEL_ID;
 export const getSpeechModel = (modelId: string): SpeechModel | undefined =>
   SPEECH_MODELS.find((model) => model.id === modelId);
 
