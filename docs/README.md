@@ -1,5 +1,7 @@
 # T3 Code docs
 
+> These guides come from T3 Code and describe the features Depesche shares with it. Install links, updates and support in them refer to T3 Code. For Depesche, start with the [README](../README.md).
+
 ## Using T3 Code
 
 New to T3 Code? Start with the **[User Guide & Index](./user/README.md)** for how T3 Code works, prerequisites, expectations, and the complete directory of feature guides.

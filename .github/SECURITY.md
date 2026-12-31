@@ -1,8 +1,10 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Report a vulnerability in Depesche privately: open the repository's **Security** tab and choose
+**Report a vulnerability**. Please do not open a public issue for it.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+Depesche is an unofficial fork. If the problem also exists in the original T3 Code, report it to its
+authors as well, as described in the
+[T3 Code security policy](https://github.com/pingdotgg/t3code/security/policy).
+
+Only the latest version gets fixes.

@@ -6,6 +6,10 @@
 
 <p align="center">A messenger for your coding agents.</p>
 
+<p align="center">
+  <img src="./docs/images/depesche-dark.jpg" width="820" alt="Depesche with a chat list on the left and an open conversation" />
+</p>
+
 An unofficial fork based on the T3 Code source code. Depesche is not affiliated with, endorsed by, or supported by T3 Tools or Telegram.
 
 Depesche turns the threads of your coding agents into chats: a chat list with previews, bubbles with tails, wallpapers, folders and accent colors you can change in **Settings → Appearance**. It runs Claude Code, Codex, OpenCode and the other agents T3 Code supports.
@@ -29,6 +33,17 @@ vp run dist:desktop:win:x64     # Windows
 Depesche keeps its data in `~/.depesche`, apart from any T3 Code installation. It sends no usage data and has no automatic updates.
 
 The installers are not signed. macOS and Windows warn about them on the first launch. After you install a newer build, macOS also asks once whether it may use the keychain entry `depesche Safe Storage`; Depesche waits on its start screen until you answer.
+
+The Intel and Windows builds are untested so far. The mobile apps, the website and the hosted services in this repository are T3 Code's; Depesche neither builds nor runs them.
+
+## Development
+
+```bash
+vp run dev --home-dir /tmp/depesche-dev   # keeps your real chats out of it
+vp run check
+```
+
+Most of the fork lives in [`apps/web/src/depesche`](./apps/web/src/depesche) and [`tools/dictation-tagger`](./tools/dictation-tagger). See [CONTRIBUTING.md](./CONTRIBUTING.md). T3 Code's own release workflows are parked in [`.github/upstream-workflows`](./.github/upstream-workflows), where GitHub does not run them.
 
 ## License
 
