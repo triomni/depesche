@@ -43,7 +43,7 @@ vp run dev --home-dir /tmp/depesche-dev   # keeps your real chats out of it
 vp run check
 ```
 
-Most of the fork lives in [`apps/web/src/depesche`](./apps/web/src/depesche) and [`tools/dictation-tagger`](./tools/dictation-tagger). See [CONTRIBUTING.md](./CONTRIBUTING.md). T3 Code's own release workflows are parked in [`.github/upstream-workflows`](./.github/upstream-workflows), where GitHub does not run them.
+Most of the fork lives in [`apps/web/src/depesche`](./apps/web/src/depesche) and [`tools/dictation-tagger`](./tools/dictation-tagger). Start with [Working on Depesche](./docs/depesche.md) and [CONTRIBUTING.md](./CONTRIBUTING.md). T3 Code's own release workflows are parked in [`.github/upstream-workflows`](./.github/upstream-workflows), where GitHub does not run them.
 
 ## License
 

@@ -1,3 +1,18 @@
+# Depesche
+
+This repository is **Depesche**, an unofficial fork of T3 Code: a messenger for coding agents, for macOS and Windows. Read [docs/depesche.md](docs/depesche.md) before your first change. It says how to start, where the fork's code is, and how to release.
+
+The T3 Code guide below still explains the engine. Where it disagrees, this list wins:
+
+- Depesche ships **web inside the desktop app** only. `apps/mobile`, `apps/mobile-nitro`, `apps/marketing` and the hosted services are neither built nor run here, so a feature does not need a mobile version.
+- The real data is in `~/.depesche`. Never start a development build against it, or against `~/.t3`.
+- Say "Depesche" in the interface. Do not use T3 Code's or Telegram's names or logos as branding.
+- Put new parts of the look in `apps/web/src/depesche`, and keep changes to T3 Code's files small, so its updates stay easy to take over.
+- No usage data and no automatic updates.
+- The people named below maintain T3 Code, not this fork.
+
+---
+
 # T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot) and serves web, desktop, and mobile clients.
