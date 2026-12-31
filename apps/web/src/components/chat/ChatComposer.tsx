@@ -292,6 +292,7 @@ import {
   ComposerPrimaryActions,
   type ComposerStopHandle,
 } from "./ComposerPrimaryActions";
+import { CustomizationSlot } from "~/depesche/customizations/CustomizationHost";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { FileLinkOpenerContext } from "../files/fileLinkOpener";
 import { openFileLinkFromChat } from "../files/FilePreviewDialog";
@@ -5526,6 +5527,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                <CustomizationSlot name="composer" />
                 {keys.length > 0 ? (
                   <Button
                     type="button"

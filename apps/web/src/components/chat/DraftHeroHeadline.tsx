@@ -56,6 +56,8 @@ import {
 import { Tooltip, TooltipPopup, TooltipScrollDismissArea, TooltipTrigger } from "../ui/tooltip";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { InlineButton } from "../ui/button";
+import { CustomizationDraftHero } from "~/depesche/customizations/CustomizationDraftHero";
+import { useIsCustomizationProject } from "~/depesche/customizations/customizationChat";
 import { DraftProjectName } from "./DraftProjectName";
 import { DraftHeroProjectHeading } from "./DraftHeroProjectHeading";
 import { TriageDraftHero } from "./TriageDraftHero";
@@ -143,6 +145,7 @@ export function DraftHeroHeadline({
     : activeProjectTitle;
   const scratchTargetEnvironmentId = scratchEnvironmentId(activeProjectRef?.environmentId ?? null);
   const scratchWorkspaceRoot = scratchWorkspaceRootFor(scratchTargetEnvironmentId);
+  const isCustomizationProject = useIsCustomizationProject();
   const isScratchDraft =
     activeProject !== null &&
     isScratchProject(activeProject, scratchWorkspaceRootFor(activeProject.environmentId));
@@ -234,6 +237,8 @@ export function DraftHeroHeadline({
         {noProjectShortcut ? <TooltipPopup side="bottom">{noProjectShortcut}</TooltipPopup> : null}
       </Tooltip>
     ) : null;
+
+  if (isCustomizationProject(activeProject)) return <CustomizationDraftHero draftId={draftId} />;
 
   if (isScratchDraft && isTriageDraftPrompt) {
     const environment = environments.find(

@@ -279,6 +279,14 @@ import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { useChatStyle } from "../depesche/chatStyle";
+import { CustomizationSlot } from "~/depesche/customizations/CustomizationHost";
+import {
+  latestCustomizationThread,
+  useIsCustomizationProject,
+  useStartCustomizationChat,
+} from "~/depesche/customizations/customizationChat";
+import { customizationListAtom } from "~/depesche/customizations/runtime";
+import { DepescheChatRow } from "~/depesche/customizations/DepescheChatRow";
 import { ChatFolderTabs } from "../depesche/ChatFolderTabs";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
@@ -1240,10 +1248,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
   const allThreads = useQuietThreadShells(isSearchingThreads);
+  const isCustomizationProject = useIsCustomizationProject();
+  const customizationProject = projects.find(isCustomizationProject);
+  const customizationThread = latestCustomizationThread(allThreads, customizationProject);
+  // Its own row stands for this one. Older conversations about Depesche stay in the list.
+  const listsCustomizationThread = isSearchingThreads || customizationThread === null;
   const threads =
-    excludedEnvironmentIds.size === 0
+    excludedEnvironmentIds.size === 0 && listsCustomizationThread
       ? allThreads
-      : allThreads.filter((thread) => !excludedEnvironmentIds.has(thread.environmentId));
+      : allThreads.filter(
+          (thread) =>
+            !excludedEnvironmentIds.has(thread.environmentId) &&
+            (listsCustomizationThread || thread !== customizationThread),
+        );
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
@@ -1314,12 +1331,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     : resolveProjectScope(widenedProjectScopeKeys);
   const projectScopeKey = JSON.stringify([projectScopeKeys, excludedIds]);
   const chatStyle = useChatStyle();
-  const showFolderTabs = chatStyle.folders && scopeGroups.length > 1 && showThreadList;
+  const folderGroups = scopeGroups.filter(
+    (group) =>
+      !group.memberProjects.some(isCustomizationProject) ||
+      threads.some(
+        (thread) => thread.projectId === customizationProject?.id && thread.archivedAt === null,
+      ),
+  );
+  const showFolderTabs = chatStyle.folders && folderGroups.length > 1 && showThreadList;
   const unreadThreads = showFolderTabs
     ? threads.filter((thread) => thread.archivedAt === null && hasUnseenCompletion(thread))
     : [];
   const chatFolders = showFolderTabs
-    ? scopeGroups.map((group) => ({
+    ? folderGroups.map((group) => ({
         key: group.projectKey,
         label: group.displayName,
         unread: unreadThreads.filter((thread) =>
@@ -1707,6 +1731,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     routeDraftIdForRows,
     draftTerminalLabels,
     excludedEnvironmentIds,
+    // Until the Depesche chat has a conversation, its pinned row stands for the draft.
+    customizationProject && customizationThread === null && scopedProjectGroups.length === 0
+      ? `${customizationProject.environmentId}:${customizationProject.id}`
+      : null,
   );
   // Draft rows sit above the threads, so jumps and traversal reach them first.
   // Search hides them, so they drop out while it is open.
@@ -3801,6 +3829,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const startCustomizationChat = useStartCustomizationChat();
+  const canCustomize = useAtomValue(customizationListAtom) !== null;
+  const showsCustomizationChat =
+    canCustomize && showThreadList && dragState === null && scopedProjectGroups.length === 0;
+  const customizationChatActive =
+    customizationProject !== undefined &&
+    (routeThreadRef === null
+      ? routeDraftThread?.projectId === customizationProject.id
+      : customizationThread === null
+        ? routeDraftThread?.projectId === customizationProject.id
+        : routeThreadRef.threadId === customizationThread.id);
   return (
     <SidebarFolderDrop>
       <SidebarChromeHeader isElectron={isElectron} />
@@ -3902,10 +3941,32 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 </SharedTooltipTrigger>
               </div>
             ) : null}
+            <CustomizationSlot name="sidebar" />
           </SidebarGroup>
         }
       >
         <SidebarGroup className="flex-1" role="presentation">
+          {showsCustomizationChat ? (
+            <DepescheChatRow
+              thread={customizationThread}
+              active={customizationChatActive}
+              tall={chatStyle.list === "chats"}
+              onOpen={() => {
+                if (customizationThread === null) {
+                  if (isMobile) setOpenMobile(false);
+                  void startCustomizationChat();
+                } else {
+                  void navigateToThread(
+                    scopeThreadRef(customizationThread.environmentId, customizationThread.id),
+                  );
+                }
+              }}
+              onNew={() => {
+                if (isMobile) setOpenMobile(false);
+                void startCustomizationChat();
+              }}
+            />
+          ) : null}
           {showRecentSearches ? (
             <>
               <SidebarRecentSearches

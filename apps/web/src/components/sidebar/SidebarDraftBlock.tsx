@@ -315,6 +315,7 @@ export function useSidebarDrafts(
   routeDraftId: string | null,
   terminalLabels: ReadonlyMap<string, string>,
   excludedEnvironmentIds?: ReadonlySet<string>,
+  hiddenProjectKey?: string | null,
 ): { draftIds: readonly DraftId[]; routeDraftComposer: ComposerThreadDraftState | null } {
   const [frozenRoute, setFrozenRoute] = useState<{
     routeDraftId: string | null;
@@ -332,6 +333,7 @@ export function useSidebarDrafts(
       for (const [draftKey, session] of Object.entries(store.draftThreadsByThreadKey)) {
         if (session.promotedTo != null || excludedEnvironmentIds?.has(session.environmentId))
           continue;
+        if (hiddenProjectKey === `${session.environmentId}:${session.projectId}`) continue;
         if (
           scopedProjectKeys !== null &&
           !scopedProjectKeys.has(`${session.environmentId}:${session.projectId}`)

@@ -25,6 +25,7 @@ export type SettingsPath =
   | "/settings/diagnostics"
   | "/settings/voice"
   | "/settings/appearance"
+  | "/settings/customizations"
   | "/settings/chat"
   | "/settings/diffs"
   | "/settings/keybindings"
@@ -108,6 +109,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string | Msg
   "/settings/projects": msg("Projects"),
   "/settings/general": msg("General"),
   "/settings/appearance": msg("Appearance"),
+  "/settings/customizations": msg("Customizations"),
   "/settings/chat": msg("Chat"),
   "/settings/diffs": msg("Diffs & pull requests"),
   "/settings/keybindings": msg("Keybindings"),
@@ -153,6 +155,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     paths: [
       "/settings/general",
       "/settings/appearance",
+      "/settings/customizations",
       "/settings/chat",
       "/settings/diffs",
       "/settings/keybindings",
@@ -362,6 +365,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [
       msg("new thread default runtime mode supervised approvals auto accept edits full access"),
     ],
+  },
+  {
+    id: "customizations",
+    title: msg("Customizations"),
+    to: "/settings/customizations",
+    searchTerms: [msg("customize change depesche agent plugins mods share import friends pause")],
+    primaryEnvironmentOnly: true,
   },
   {
     id: "color-scheme",
@@ -1878,6 +1888,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/general": null,
   "/settings/voice": null,
   "/settings/appearance": null,
+  "/settings/customizations": null,
   "/settings/chat": null,
   "/settings/diffs": null,
   "/settings/snap-shot": null,

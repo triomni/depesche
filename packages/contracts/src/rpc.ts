@@ -498,6 +498,16 @@ import {
   ScheduledTaskMutationResult,
 } from "./scheduledTask.ts";
 import {
+  CustomizationDeleteInput,
+  CustomizationError,
+  CustomizationImportInput,
+  CustomizationImportResult,
+  CustomizationList,
+  CustomizationOpenChatResult,
+  CustomizationReportInput,
+  CustomizationSetEnabledInput,
+} from "./customization.ts";
+import {
   HomeWidgetApplyEditsInput,
   HomeWidgetApplyEditsResult,
   HomeWidgetDeleteInput,
@@ -723,6 +733,12 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  customizationsSubscribe: "customizations.subscribe",
+  customizationsSetEnabled: "customizations.setEnabled",
+  customizationsDelete: "customizations.delete",
+  customizationsImport: "customizations.import",
+  customizationsReport: "customizations.report",
+  customizationsOpenChat: "customizations.openChat",
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
@@ -2725,6 +2741,40 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const WsCustomizationsSubscribeRpc = Rpc.make(WS_METHODS.customizationsSubscribe, {
+  payload: Schema.Struct({}),
+  success: CustomizationList,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsCustomizationsSetEnabledRpc = Rpc.make(WS_METHODS.customizationsSetEnabled, {
+  payload: CustomizationSetEnabledInput,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+});
+
+const WsCustomizationsDeleteRpc = Rpc.make(WS_METHODS.customizationsDelete, {
+  payload: CustomizationDeleteInput,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+});
+
+const WsCustomizationsImportRpc = Rpc.make(WS_METHODS.customizationsImport, {
+  payload: CustomizationImportInput,
+  success: CustomizationImportResult,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+});
+
+const WsCustomizationsReportRpc = Rpc.make(WS_METHODS.customizationsReport, {
+  payload: CustomizationReportInput,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+});
+
+const WsCustomizationsOpenChatRpc = Rpc.make(WS_METHODS.customizationsOpenChat, {
+  payload: Schema.Struct({}),
+  success: CustomizationOpenChatResult,
+  error: Schema.Union([CustomizationError, EnvironmentAuthorizationError]),
+});
+
 const WsHomeWidgetsSubscribeRpc = Rpc.make(WS_METHODS.homeWidgetsSubscribe, {
   payload: HomeWidgetListInput,
   success: HomeWidgetListResult,
@@ -2907,6 +2957,12 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsCustomizationsSubscribeRpc,
+  WsCustomizationsSetEnabledRpc,
+  WsCustomizationsDeleteRpc,
+  WsCustomizationsImportRpc,
+  WsCustomizationsReportRpc,
+  WsCustomizationsOpenChatRpc,
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,

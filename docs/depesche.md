@@ -16,17 +16,18 @@ Open the `pairingUrl` it prints. The `Replay (dev)` provider answers for free, s
 
 ## Where things are
 
-| What                     | Where                                                                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Look, wallpapers, motion | `apps/web/src/depesche/`: `chatStyle.ts` stores the settings and sets the attributes on `<html>` that `depesche.css` reads |
-| Settings for the look    | `ChatStyleSettings.tsx`, shown in Settings → Appearance                                                                    |
-| Chat list                | `components/Sidebar.tsx`, `components/sidebar/SidebarThreadRow.tsx`, `ChatFolderTabs.tsx`, `ThreadAvatar.tsx`              |
-| Messages                 | `components/chat/MessagesTimeline.tsx`, `TimelineAssistantRows.tsx`, `TimelineUserMessageRow.tsx`, `BubbleStamp.tsx`       |
-| Color themes             | `packages/shared/src/themePalettes.ts`                                                                                     |
-| Speech recognition       | `apps/server/src/speech/tinyasr/`                                                                                          |
-| Shortening dictations    | `apps/server/src/speech/compact/`, trained in `tools/dictation-tagger/`                                                    |
-| Icons                    | `scripts/generate-brand-icons.mjs` writes `assets/`                                                                        |
-| Installers               | `scripts/build-desktop-artifact.ts`, `apps/desktop/resources/installer.nsh`                                                |
+| What                     | Where                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Look, wallpapers, motion | `apps/web/src/depesche/`: `chatStyle.ts` stores the settings and sets the attributes on `<html>` that `depesche.css` reads                 |
+| Settings for the look    | `ChatStyleSettings.tsx`, shown in Settings → Appearance                                                                                    |
+| Chat list                | `components/Sidebar.tsx`, `components/sidebar/SidebarThreadRow.tsx`, `ChatFolderTabs.tsx`, `ThreadAvatar.tsx`                              |
+| Messages                 | `components/chat/MessagesTimeline.tsx`, `TimelineAssistantRows.tsx`, `TimelineUserMessageRow.tsx`, `BubbleStamp.tsx`                       |
+| Changes made by the user | `apps/web/src/depesche/customizations/` runs them, `apps/server/src/customizations/` stores them; `guide.ts` there is what the agent reads |
+| Color themes             | `packages/shared/src/themePalettes.ts`                                                                                                     |
+| Speech recognition       | `apps/server/src/speech/tinyasr/`                                                                                                          |
+| Shortening dictations    | `apps/server/src/speech/compact/`, trained in `tools/dictation-tagger/`                                                                    |
+| Icons                    | `scripts/generate-brand-icons.mjs` writes `assets/`                                                                                        |
+| Installers               | `scripts/build-desktop-artifact.ts`, `apps/desktop/resources/installer.nsh`                                                                |
 
 `git diff b45d39ed HEAD` shows everything the fork changed; that commit is the plain T3 Code import.
 

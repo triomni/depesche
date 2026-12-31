@@ -386,6 +386,10 @@ export const make = Effect.gen(function* () {
             click: mainContentsClick("toggleDevTools"),
           },
           {
+            label: m(msg("Reload Without My Customizations")),
+            click: mainContentsClick("pauseCustomizations"),
+          },
+          {
             label: m(msg("Use Custom Frontend…")),
             click: () => runMenuEffect("use-custom-frontend", chooseFrontend),
           },

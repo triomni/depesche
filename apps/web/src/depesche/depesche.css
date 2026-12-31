@@ -953,3 +953,32 @@ html[data-chat-look="bubbles"]
     transition-timing-function: ease-in;
   }
 }
+
+/* The chat with the app itself carries the brand, not a color made from its name. */
+[data-dp="avatar"][data-own] {
+  --dp-avatar-light: color-mix(in oklab, var(--dp-brand) 60%, white);
+  --dp-avatar-body: var(--dp-brand);
+  --dp-avatar-shade: color-mix(in oklab, var(--dp-brand) 82%, black);
+}
+
+/* Buttons from the person's own changes. */
+[data-dp="slot"] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+}
+[data-dp="slot"][data-name="sidebar"] {
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+/* It stands above the list, out of reach of the list's travelling highlight. */
+html[data-chat-list="chats"] [data-dp="own-chat"] [data-dp-chat-row].bg-sidebar-row-active {
+  background: linear-gradient(
+    170deg,
+    color-mix(in oklab, var(--sidebar-row-active) 94%, white),
+    color-mix(in oklab, var(--sidebar-row-active) 88%, black)
+  );
+  box-shadow: 0 6px 16px -8px var(--sidebar-row-active);
+}

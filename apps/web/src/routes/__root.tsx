@@ -24,6 +24,11 @@ import { CustomSnoozeDialogHost, UseInAnotherAppDialogHost } from "../components
 import { AddProjectToMachineDialogHost } from "../components/AddProjectToMachineDialog";
 import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog";
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
+import {
+  areCustomizationsRunning,
+  setCustomizationsPaused,
+} from "../depesche/customizations/runtime";
+import { CustomizationHost } from "../depesche/customizations/CustomizationHost";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
@@ -237,6 +242,7 @@ function RootRouteBranch() {
       </AppSidebarLayout>
       {/* Beside the layout, so a pop-out does not read the main window's sidebar state. */}
       <ThreadPopoutHost />
+      <CustomizationHost />
     </CommandPalette>
   );
 
@@ -279,6 +285,7 @@ function RootRouteErrorView({ error }: ErrorComponentProps) {
   // Router pathname rather than window.location: desktop uses hash history, where the window path is always "/".
   const pathname = useLocation({ select: (location) => location.pathname });
   const report = errorReport(error, pathname);
+  const customizationsRunning = areCustomizationsRunning();
   const restoreBundledFrontend = window.desktopBridge?.isCustomFrontend?.()
     ? window.desktopBridge.restoreBundledFrontend
     : undefined;
@@ -302,6 +309,18 @@ function RootRouteErrorView({ error }: ErrorComponentProps) {
         {restoreBundledFrontend ? (
           <Button size="sm" variant="outline" onClick={() => void restoreBundledFrontend()}>
             <T>Use bundled frontend</T>
+          </Button>
+        ) : null}
+        {customizationsRunning ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setCustomizationsPaused(true);
+              window.location.reload();
+            }}
+          >
+            <T>Open without my customizations</T>
           </Button>
         ) : null}
         <CopyErrorButton report={report} />

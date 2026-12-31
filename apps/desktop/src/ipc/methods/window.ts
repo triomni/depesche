@@ -90,6 +90,15 @@ export const getDatabaseMigrationProgress = DesktopIpc.makeIpcMethod({
   }),
 });
 
+export const takeCustomizationPauseRequest = DesktopIpc.makeSyncIpcMethod({
+  channel: IpcChannels.TAKE_CUSTOMIZATION_PAUSE_REQUEST_CHANNEL,
+  result: Schema.Boolean,
+  handler: Effect.fn("desktop.ipc.window.takeCustomizationPauseRequest")(function* () {
+    const state = yield* DesktopState.DesktopState;
+    return yield* Ref.getAndSet(state.customizationPauseRequested, false);
+  }),
+});
+
 export const isCustomFrontend = DesktopIpc.makeSyncIpcMethod({
   channel: IpcChannels.IS_CUSTOM_FRONTEND_CHANNEL,
   result: Schema.Boolean,

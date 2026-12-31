@@ -1791,6 +1791,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    customizationsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:customizations:live",
+      tag: WS_METHODS.customizationsSubscribe,
+    }),
     homeWidgetsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
@@ -2183,6 +2187,30 @@ export function createServerEnvironmentAtoms<R, E>(
     setScheduledTaskEnabled: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:scheduled-task:set-enabled",
       tag: WS_METHODS.scheduledTasksSetEnabled,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    setCustomizationEnabled: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:customizations:setEnabled",
+      tag: WS_METHODS.customizationsSetEnabled,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    deleteCustomization: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:customizations:delete",
+      tag: WS_METHODS.customizationsDelete,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    importCustomizations: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:customizations:import",
+      tag: WS_METHODS.customizationsImport,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    reportCustomizations: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:customizations:report",
+      tag: WS_METHODS.customizationsReport,
       scheduler: configScheduler,
       concurrency: configConcurrency,
     }),

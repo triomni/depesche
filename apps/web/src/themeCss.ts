@@ -7,6 +7,8 @@ import { themeCssValueFetches, themeCssWithoutDeclarations } from "@t3tools/shar
 
 let themeSheet: CSSStyleSheet | null = null;
 let appliedCss = "";
+/** Sheets of the person's own changes to Depesche. They come after the theme, in this order. */
+let layerSheets: ReadonlyArray<CSSStyleSheet> = [];
 
 type RuleParent = Pick<CSSStyleSheet, "cssRules" | "deleteRule">;
 
@@ -110,12 +112,35 @@ const themeCssListeners = new Set<() => void>();
  * constructed sheet belongs to one document, so a thread pop-out keeps its own copy.
  */
 export function readAppliedThemeCss(): string {
-  return themeSheet ? Array.from(themeSheet.cssRules, (rule) => rule.cssText).join("\n") : "";
+  return [...(themeSheet ? [themeSheet] : []), ...layerSheets]
+    .flatMap((sheet) => Array.from(sheet.cssRules, (rule) => rule.cssText))
+    .join("\n");
 }
 
 export function subscribeThemeCss(listener: () => void): () => void {
   themeCssListeners.add(listener);
   return () => themeCssListeners.delete(listener);
+}
+
+function replaceWithSafeCss(sheet: CSSStyleSheet, css: string): void {
+  sheet.replaceSync(withoutFetchingShorthands(css));
+  stripFetches(sheet);
+}
+
+/** Adds CSS above the theme under the same rule: it cannot fetch. Returns what removes it. */
+export function addCssLayer(css: string): () => void {
+  const sheet = new CSSStyleSheet();
+  replaceWithSafeCss(sheet, css);
+  const setLayers = (next: ReadonlyArray<CSSStyleSheet>) => {
+    document.adoptedStyleSheets = [
+      ...document.adoptedStyleSheets.filter((adopted) => !layerSheets.includes(adopted)),
+      ...next,
+    ];
+    layerSheets = next;
+    for (const listener of themeCssListeners) listener();
+  };
+  setLayers([...layerSheets, sheet]);
+  return () => setLayers(layerSheets.filter((layer) => layer !== sheet));
 }
 
 export function applyThemeCss(css: string | undefined): void {
@@ -125,11 +150,14 @@ export function applyThemeCss(css: string | undefined): void {
   if (!themeSheet) {
     // Adopted sheets order after the document's own, and they cannot hold @import.
     themeSheet = new CSSStyleSheet();
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, themeSheet];
+    document.adoptedStyleSheets = [
+      ...document.adoptedStyleSheets.filter((sheet) => !layerSheets.includes(sheet)),
+      themeSheet,
+      ...layerSheets,
+    ];
   }
   try {
-    themeSheet.replaceSync(withoutFetchingShorthands(next));
-    stripFetches(themeSheet);
+    replaceWithSafeCss(themeSheet, next);
   } catch (error) {
     // A half-cleaned sheet can still fetch; leave none applied so the next call retries.
     themeSheet.replaceSync("");

@@ -142,7 +142,11 @@ export type DesktopWindowError =
   | PreviewManager.PreviewManagerError;
 
 export type MainWindowZoomDirection = "in" | "out" | "reset";
-export type MainWindowContentsCommand = "reload" | "forceReload" | "toggleDevTools";
+export type MainWindowContentsCommand =
+  | "reload"
+  | "forceReload"
+  | "toggleDevTools"
+  | "pauseCustomizations";
 
 export class DesktopWindow extends Context.Service<
   DesktopWindow,
@@ -1612,7 +1616,10 @@ export const make = Effect.gen(function* () {
       const window = yield* electronWindow.main;
       if (Option.isNone(window) || window.value.isDestroyed()) return;
       const webContents = window.value.webContents;
-      if (command === "reload") webContents.reload();
+      if (command === "pauseCustomizations") {
+        yield* Ref.set(desktopState.customizationPauseRequested, true);
+        webContents.reload();
+      } else if (command === "reload") webContents.reload();
       else if (command === "forceReload") webContents.reloadIgnoringCache();
       else webContents.toggleDevTools();
     }),

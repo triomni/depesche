@@ -1151,6 +1151,8 @@ export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
 export interface DesktopBridge {
   isCustomFrontend?: () => boolean;
+  /** True once after the menu asked to open the app without the person's own changes. */
+  takeCustomizationPauseRequest?: () => boolean;
   restoreBundledFrontend?: () => Promise<void>;
   chooseCustomFrontend?: () => Promise<void>;
   readonly connectConfig?: {

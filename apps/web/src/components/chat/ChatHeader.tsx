@@ -51,6 +51,9 @@ import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { useChatStyle } from "../../depesche/chatStyle";
+import { useIsCustomizationProject } from "~/depesche/customizations/customizationChat";
+import { DepescheAvatar } from "~/depesche/customizations/DepescheChatRow";
+import { CustomizationSlot } from "~/depesche/customizations/CustomizationHost";
 import { ThreadAvatar } from "../../depesche/ThreadAvatar";
 import { useClientSettings } from "../../hooks/useSettings";
 import { GuestShareIndicator } from "./GuestShareControls";
@@ -110,6 +113,7 @@ export const ChatHeader = memo(function ChatHeader({
   const chatStyle = useChatStyle();
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
+  const isCustomizationProject = useIsCustomizationProject();
   const iconFallbacks = useProjectIconFallbacks(activeProject, projectGroupingSettings);
   const activeProjectName = activeProject
     ? (scratchProjectDefaultLabel(activeProject, m) ??
@@ -342,7 +346,9 @@ export const ChatHeader = memo(function ChatHeader({
       onContextMenu={handleHeaderContextMenu}
     >
       <div data-dp="title" className="flex min-w-0 flex-1 items-center gap-2">
-        {showsAvatar ? (
+        {showsAvatar && isCustomizationProject(activeProject) ? (
+          <DepescheAvatar size={32} />
+        ) : showsAvatar ? (
           <ThreadAvatar
             colorKey={scopedThreadKey(activeThreadRef)}
             name={activeThreadTitle}
@@ -510,6 +516,7 @@ export const ChatHeader = memo(function ChatHeader({
         </WorkspaceBreadcrumb>
       </div>
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
+      <CustomizationSlot name="header" />
     </div>
   );
 });

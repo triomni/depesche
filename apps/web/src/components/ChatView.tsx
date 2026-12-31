@@ -378,6 +378,7 @@ import {
   buildComposerPromptHistoryEntries,
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
+import { useIsCustomizationProject } from "~/depesche/customizations/customizationChat";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -1506,6 +1507,7 @@ export default function ChatView(props: ChatViewProps) {
       connection: activeEnvironment.connection,
     };
   })() as EnvironmentUnavailableState | null;
+  const isCustomizationProject = useIsCustomizationProject();
   const activeProjectIsScratch =
     activeProject !== null &&
     isScratchProject(
@@ -2756,7 +2758,8 @@ export default function ChatView(props: ChatViewProps) {
     revalidateOnReturn: isLocalDraftThread || canOverrideServerThreadEnvMode,
   });
   const workspaceModesOffered = offersWorkspaceModes({
-    isScratchProject: activeProjectIsScratch,
+    // The Depesche chat only works in the folder that the app reads.
+    isScratchProject: activeProjectIsScratch || isCustomizationProject(activeProject),
     isGitRepo,
     tracksGitRepositories: worktreeRepositoryChoices.tracksGitRepositories,
   });

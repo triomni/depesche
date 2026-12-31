@@ -25,6 +25,8 @@ export class DesktopState extends Context.Service<
     /** True only while keepRunningInTray is on and a tray icon exists. */
     readonly closeToTray: Ref.Ref<boolean>;
     readonly primaryBackendStartup: SubscriptionRef.SubscriptionRef<PrimaryBackendStartup>;
+    /** The menu asked for the next load to leave the person's own changes out. */
+    readonly customizationPauseRequested: Ref.Ref<boolean>;
     readonly databaseMigrationProgress: Ref.Ref<DatabaseMigrationProgress | null>;
   }
 >()("@t3tools/desktop/app/DesktopState") {}
@@ -36,6 +38,7 @@ const make = Effect.all({
   canInstallUpdates: Ref.make(false),
   closeToTray: Ref.make(false),
   primaryBackendStartup: SubscriptionRef.make<PrimaryBackendStartup>({ _tag: "Starting" }),
+  customizationPauseRequested: Ref.make(false),
   databaseMigrationProgress: Ref.make<DatabaseMigrationProgress | null>(null),
 });
 
