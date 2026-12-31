@@ -68,6 +68,13 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
 const DESKTOP_APP_ID = "app.depesche.desktop";
+export const DESKTOP_DESCRIPTION = "A messenger for your coding agents.";
+/**
+ * The Windows installer writes the description into its shortcuts. A .lnk keeps only 260 characters
+ * of it, and a longer text shifts the fields behind it, so Windows reads a broken icon path and
+ * shows a blank page as the icon. 200 leaves a margin.
+ */
+export const DESKTOP_DESCRIPTION_MAX_LENGTH = 200;
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -244,6 +251,22 @@ export class StagePackageMutationOutsideStageError extends Schema.TaggedError<St
     return `Refusing to ${this.operation} outside stage directory (${this.stageDir}): ${this.targetPath} resolves to ${this.resolvedPath}`;
   }
 }
+
+export class DesktopDescriptionTooLongError extends Schema.TaggedError<DesktopDescriptionTooLongError>()(
+  "DesktopDescriptionTooLongError",
+  {
+    length: Schema.Number,
+  },
+) {
+  override get message(): string {
+    return `The desktop description has ${this.length} characters. More than ${DESKTOP_DESCRIPTION_MAX_LENGTH} can break the icon of Windows shortcuts.`;
+  }
+}
+
+export const validateDesktopDescription = (description: string) =>
+  description.length > DESKTOP_DESCRIPTION_MAX_LENGTH
+    ? Effect.fail(new DesktopDescriptionTooLongError({ length: description.length }))
+    : Effect.succeed(description);
 
 export class KeyringNativePackageMissingError extends Schema.TaggedError<KeyringNativePackageMissingError>()(
   "KeyringNativePackageMissingError",
@@ -4255,8 +4278,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     ...(macWebAuthn ? { t3codeWebAuthn: macWebAuthn } : {}),
     private: true,
     packageManager: rootPackageJson.packageManager,
-    description:
-      "Depesche is an unofficial fork based on the T3 Code source code: an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
+    description: yield* validateDesktopDescription(DESKTOP_DESCRIPTION),
     license: "MIT",
     homepage: "https://github.com/pingdotgg/t3code",
     author: "Depesche contributors",

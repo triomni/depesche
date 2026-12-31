@@ -34,7 +34,42 @@
   Pop $0
 !macroend
 
+# CreateShortCut takes the working directory from $OUTDIR and builds the file from scratch, which
+# also drops the app id.
+!macro rewriteShortcut LINK
+  ${If} ${FileExists} "${LINK}"
+    SetOutPath "$INSTDIR"
+    CreateShortCut "${LINK}" "$appExe" "" "$appExe" 0 "" "" "${APP_DESCRIPTION}"
+    ClearErrors
+    WinShell::SetLnkAUMI "${LINK}" "${APP_ID}"
+    # SHCNE_UPDATEITEM with SHCNF_PATHW | SHCNF_FLUSH
+    System::Call 'shell32::SHChangeNotify(i 0x2000, i 0x1005, w "${LINK}", p 0)'
+  ${EndIf}
+!macroend
+
+# An update keeps the shortcuts it finds, and those from 0.1.18 and older have a broken icon path:
+# their description was longer than a .lnk can hold. A removed desktop shortcut stays removed.
+!macro repairShortcuts
+  ${If} $keepShortcuts == "true"
+    !ifndef DO_NOT_CREATE_START_MENU_SHORTCUT
+      !insertmacro rewriteShortcut "$newStartMenuLink"
+    !endif
+    !ifndef DO_NOT_CREATE_DESKTOP_SHORTCUT
+      !insertmacro rewriteShortcut "$newDesktopLink"
+    !endif
+    # A pin is a copy of the shortcut it was made from. Rewriting that file in place keeps the pin.
+    # Pins belong to one user, so an all-users install leaves them alone.
+    ${If} $installMode != "all"
+      !insertmacro rewriteShortcut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\${SHORTCUT_NAME}.lnk"
+    ${EndIf}
+    # SHCNE_ASSOCCHANGED makes Explorer read its icons again.
+    System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+  ${EndIf}
+!macroend
+
 !macro customInstall
+  !insertmacro repairShortcuts
+
   !ifndef DO_NOT_CREATE_START_MENU_SHORTCUT
     ${IfNot} ${FileExists} "$newStartMenuLink"
       !insertmacro createMenuDirectory

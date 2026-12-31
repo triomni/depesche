@@ -21,7 +21,7 @@ body:
     id: version
     attributes:
       label: Version and system
-      placeholder: Depesche 0.1.18, macOS on Apple silicon
+      placeholder: Depesche 0.1.19, macOS on Apple silicon
     validations:
       required: true
   - type: dropdown

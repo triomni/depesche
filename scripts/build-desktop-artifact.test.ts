@@ -23,6 +23,8 @@ import {
   BuildCommandFailedError,
   readWorkspaceConfig,
   createBuildConfig,
+  DESKTOP_DESCRIPTION,
+  DESKTOP_DESCRIPTION_MAX_LENGTH,
   DESKTOP_FILE_EXCLUSIONS,
   packWindowsServerAsar,
   pruneOnnxBindings,
@@ -33,6 +35,7 @@ import {
   resolveMergedStageDependencies,
   StagePackageMutationOutsideStageError,
   stageWslRuntimeArchive,
+  validateDesktopDescription,
   validateLinuxPackagedPayload,
   validateMacPackagedPayload,
   validateWindowsPackagedPayload,
@@ -1198,5 +1201,17 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         ]);
       }),
     ),
+  );
+
+  // A longer text breaks the icon path in Windows shortcuts; see DESKTOP_DESCRIPTION_MAX_LENGTH.
+  it.effect("refuses a description that is too long for a Windows shortcut", () =>
+    Effect.gen(function* () {
+      assert.equal(yield* validateDesktopDescription(DESKTOP_DESCRIPTION), DESKTOP_DESCRIPTION);
+      yield* validateDesktopDescription("x".repeat(DESKTOP_DESCRIPTION_MAX_LENGTH));
+      const error = yield* Effect.flip(
+        validateDesktopDescription("x".repeat(DESKTOP_DESCRIPTION_MAX_LENGTH + 1)),
+      );
+      assert.equal(error._tag, "DesktopDescriptionTooLongError");
+    }),
   );
 });
