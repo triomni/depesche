@@ -34,7 +34,7 @@ Depesche keeps its data in `~/.depesche`, apart from any T3 Code installation. I
 
 The installers are not signed. macOS and Windows warn about them on the first launch. After you install a newer build, macOS also asks once whether it may use the keychain entry `depesche Safe Storage`; Depesche waits on its start screen until you answer.
 
-The Intel and Windows builds are untested so far. The mobile apps, the website and the hosted services in this repository are T3 Code's; Depesche neither builds nor runs them.
+The Windows build is new and only lightly tested; the Intel build has only been started through Rosetta. The mobile apps, the website and the hosted services in this repository are T3 Code's; Depesche neither builds nor runs them.
 
 ## Development
 

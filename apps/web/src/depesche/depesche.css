@@ -266,6 +266,12 @@ html[data-chat-look="bubbles"] [data-dp-chat-root] [data-panel-layout-controls] 
   html[data-chat-look="bubbles"]:not(.wco) {
     --workspace-controls-right: calc(env(safe-area-inset-right) + var(--dp-gap));
   }
+  /* Windows and Linux draw their window buttons over the page's top right corner. */
+  html[data-chat-look="bubbles"].wco {
+    --workspace-controls-right: calc(
+      100vw - env(titlebar-area-width, 100vw) - env(titlebar-area-x, 0px) + var(--dp-gap)
+    );
+  }
   html[data-chat-look="bubbles"] [data-workspace-titlebar-controls] {
     margin-inline-end: 0;
   }
@@ -316,7 +322,13 @@ html[data-chat-look="bubbles"] [data-dp-chat-root] [data-panel-layout-controls] 
     box-shadow: none;
     backdrop-filter: none;
   }
-  html[data-chat-look="bubbles"] [data-chat-header] > [data-workspace-titlebar-controls] {
+  html[data-chat-look="bubbles"]:not(.wco)
+    [data-chat-header]
+    > [data-workspace-titlebar-controls],
+  /* Beside an open panel only the details button is left, away from the window buttons. */
+  html[data-chat-look="bubbles"]
+    [data-chat-header]
+    > [data-workspace-titlebar-controls]:not(:has([data-right-panel-toggle])) {
     inset-inline-end: var(--dp-gap);
   }
   html[data-chat-look="bubbles"] [data-terminal-owner="drawer"] {
