@@ -5,6 +5,7 @@ import {
 } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
+import { Storefront } from "@t3tools/contracts/websplainer";
 import type { MuseSettings } from "../settings.ts";
 import { sanitizeBranchFragment, sanitizeFeatureBranchName } from "@t3tools/shared/git";
 import { getModelSelectionStringOptionValue } from "@t3tools/shared/model";
@@ -398,6 +399,16 @@ export const makeMuseTextGeneration = Effect.fn("makeMuseTextGeneration")(functi
         modelSelection: input.modelSelection,
       });
     });
+  const generateStorefront: ProviderTextGeneration["generateStorefront"] = Effect.fn(
+    "MuseTextGeneration.generateStorefront",
+  )(function* (input) {
+    return yield* runMuseJson({
+      operation: "generateStorefront",
+      prompt: input.prompt,
+      outputSchema: Storefront,
+      modelSelection: input.modelSelection,
+    });
+  });
   const generateReviewGuide: ProviderTextGeneration["generateReviewGuide"] = () =>
     Effect.fail(investigationUnsupported("generateReviewGuide", "Muse Code"));
   return {
@@ -407,5 +418,6 @@ export const makeMuseTextGeneration = Effect.fn("makeMuseTextGeneration")(functi
     generateThreadTitle,
     generateReviewGuide,
     generateTranscriptionPostProcessing,
+    generateStorefront,
   } satisfies ProviderTextGeneration;
 });

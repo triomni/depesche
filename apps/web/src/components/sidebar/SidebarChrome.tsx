@@ -4,6 +4,7 @@ import {
   ChartNoAxesColumnIcon,
   SettingsIcon,
   GiftIcon,
+  PackageIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
@@ -51,6 +52,7 @@ import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
+import { WEBSPLAINER } from "~/depesche/websplainer/useOpenWebsplainer";
 import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -282,6 +284,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
     void navigate({ to: "/usage" });
   };
 
+  const handleWebsplainerClick = () => {
+    closeMobileSidebar();
+    void navigate({ to: "/websplainer" });
+  };
+
   const handleWrappedClick = () => {
     closeMobileSidebar();
     void navigate({ to: "/wrapped" });
@@ -320,6 +327,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             }
             label={gt`Settings`}
             onClick={handleSettingsClick}
+          />
+          <SidebarUtilityItem
+            icon={<PackageIcon />}
+            label={WEBSPLAINER}
+            onClick={handleWebsplainerClick}
           />
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem

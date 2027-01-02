@@ -1232,6 +1232,13 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "websplainer-model",
+    title: msg("Websplainer model"),
+    to: "/settings/threads",
+    scope: "environment-defaults",
+    searchTerms: [msg("Websplainer product page design shop order website model")],
+  },
+  {
     id: "prompt-suggestions",
     title: msg("Suggest next prompt"),
     to: "/settings/threads",

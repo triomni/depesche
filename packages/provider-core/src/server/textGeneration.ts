@@ -121,7 +121,18 @@ export interface TranscriptionPostProcessingResult {
   transcription: string;
 }
 
+export interface StorefrontGenerationInput {
+  cwd: string;
+  prompt: string;
+  modelSelection: ModelSelection;
+}
+
 export interface ProviderTextGeneration {
+  /** Unchecked: only some providers can hold a model to a schema, so the caller validates it. */
+  readonly generateStorefront: (
+    input: StorefrontGenerationInput,
+  ) => Effect.Effect<unknown, TextGenerationError>;
+
   readonly generateTranscriptionPostProcessing: (
     input: TranscriptionPostProcessingInput,
   ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;

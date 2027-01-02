@@ -126,6 +126,7 @@ import {
 } from "@t3tools/contracts/settings";
 import type { TerminalMetadataStreamEvent } from "@t3tools/contracts/terminal";
 import { OrchestrationSearchThreadsError } from "@t3tools/contracts/threadSearch";
+import { WebsplainerError } from "@t3tools/contracts/websplainer";
 import { WorkflowRequestError } from "@t3tools/contracts/workflow";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- A synchronous digest inside the pure provider mapping.
 import * as NodeCrypto from "node:crypto";
@@ -180,6 +181,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as Customizations from "./customizations/Customizations.ts";
+import * as Websplainer from "./websplainer/Websplainer.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -3437,6 +3439,7 @@ const layerWsRpc = (
           | ThreadManagementService.ThreadManagementService
           | ThreadLaunchService.ThreadLaunchService
           | FileSystem.FileSystem
+          | Path.Path
           | ServerConfig.ServerConfig
           | ServerSettings.ServerSettingsService
           | DocumentText.DocumentText
@@ -3459,6 +3462,7 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const customizations = yield* Customizations.CustomizationService;
+        const websplainer = yield* Websplainer.WebsplainerService;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
@@ -4054,6 +4058,56 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.setEnabled(input)),
             ),
+          [WS_METHODS.websplainerSubscribeList]: () => websplainer.subscribeList,
+          [WS_METHODS.websplainerSubscribeProduct]: (input) =>
+            websplainer.subscribeProduct(input.id),
+          [WS_METHODS.websplainerSubscribeTracking]: (input) =>
+            Websplainer.trackOrder({
+              websplainer,
+              threads: threadManagement,
+              projects: projectService,
+              id: input.id,
+            }).pipe(Stream.provideContext(intakeContext)),
+          [WS_METHODS.websplainerCreate]: (input) => websplainer.create(input),
+          [WS_METHODS.websplainerRedesign]: (input) => websplainer.redesign(input),
+          [WS_METHODS.websplainerConfigure]: (input) => websplainer.configure(input),
+          [WS_METHODS.websplainerDelete]: (input) => websplainer.delete(input.id),
+          [WS_METHODS.websplainerOrder]: (input) =>
+            websplainer.order(input, {
+              threadExists: (threadId) =>
+                threadManagement.getThreadRecords(threadId, []).pipe(
+                  Effect.map(({ thread }) => thread.deletedAt === null),
+                  Effect.orElseSucceed(() => false),
+                ),
+              launch: (order) =>
+                startup
+                  .enqueueCommand(
+                    ThreadMessageIntake.launchThread({
+                      commandId: order.commandId,
+                      threadId: order.threadId,
+                      projectId: order.projectId,
+                      title: order.title,
+                      modelSelection: order.modelSelection,
+                      runtimeMode: order.runtimeMode,
+                      interactionMode: "default",
+                      // The product belongs where the customer looks for it.
+                      workspaceStrategy: { type: "root" },
+                      initialMessage: { text: order.text, attachments: [] },
+                      createdBy: "user",
+                      creationSource: "web",
+                    }).pipe(Effect.provide(intakeContext)),
+                  )
+                  .pipe(
+                    Effect.asVoid,
+                    Effect.mapError(
+                      (cause) =>
+                        new WebsplainerError({
+                          message: "The coding agent could not be started.",
+                          cause,
+                        }),
+                    ),
+                  ),
+            }),
           [WS_METHODS.customizationsSubscribe]: () => customizations.subscribeList,
           [WS_METHODS.customizationsSetEnabled]: (input) => customizations.setEnabled(input),
           [WS_METHODS.customizationsDelete]: (input) => customizations.delete(input.id),
@@ -5294,6 +5348,7 @@ export const layer = Layer.unwrap(
     const threadIssues = yield* ThreadIssueService.ThreadIssueService;
     const issueTrackers = yield* IssueTrackerConnections.IssueTrackerConnections;
     const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
+    const websplainer = yield* Websplainer.WebsplainerService;
     const peerLinks = yield* PeerLinks.PeerLinks;
     const peerLinkRequests = yield* PeerLinkRequests.PeerLinkRequests;
     const peerThreadRelay = yield* PeerThreadRelay.PeerThreadRelay;
@@ -5344,6 +5399,7 @@ export const layer = Layer.unwrap(
                   reviewGuides,
                 ),
               ),
+              Layer.provide(Layer.succeed(Websplainer.WebsplainerService, websplainer)),
               Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
               Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
               Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),

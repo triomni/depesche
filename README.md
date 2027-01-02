@@ -14,6 +14,10 @@ An unofficial fork based on the T3 Code source code. Depesche is not affiliated 
 
 Depesche turns the threads of your coding agents into chats: a chat list with previews, bubbles with tails, wallpapers, folders and accent colors you can change in **Settings → Appearance**. If you prefer less, the **Clean** mode there leaves only your chats and the text. It runs Claude Code, Codex, OpenCode and the other agents T3 Code supports.
 
+## Websplainer
+
+Type `/websplainer` and an idea. A small model designs a product page for it, with working previews you can configure like in a shop. Nothing is built until you press **Buy**. Then your coding agent gets the complete specification, and you follow the order until the finished product arrives. See [the guide](./docs/user/websplainer.md).
+
 ## Dictation
 
 - **Recognition** uses [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR), Telegram's small speech model, on your own machine. The first use downloads about 104 MB.

@@ -7,6 +7,8 @@ import {
   isForkComposerCommand,
   parseSideChatCommand,
 } from "@t3tools/shared/composerTrigger";
+import { parseWebsplainerCommand } from "@t3tools/shared/websplainer";
+import { useOpenWebsplainer } from "../../depesche/websplainer/useOpenWebsplainer";
 import { readWorktreeBaseBranch } from "../../worktreeRepositoryChoiceStore";
 import { armFreshSession, disarmFreshSession, readFreshSessionArm } from "./freshSessionArms";
 import {
@@ -422,6 +424,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const linkedEnvironments = useLinkedEnvironments(environmentId);
   const handleNewThread = useNewThreadHandler();
   const navigate = useNavigate();
+  const openWebsplainer = useOpenWebsplainer();
   const clientSettingsHydrated = useClientSettingsHydrated();
   const startThreadTurn = useOrchestrationCommand(startComposerTurn, {
     reportFailure: false,
@@ -529,6 +532,21 @@ export function useComposerSend(input: ComposerSendInput) {
         return;
       }
       await onForkLatest(clearCommand);
+      return;
+    }
+
+    const websplainer =
+      queuedRunEdit.isEditing || directAnnotation ? null : parseWebsplainerCommand(promptAtSend);
+    if (websplainer) {
+      // The product is its own page, so a busy agent or an open question does not hold it up.
+      const target = activeProject && { environmentId, projectId: activeProject.id };
+      if (await openWebsplainer(websplainer.idea, target)) {
+        setComposerDraftPrompt(composerDraftTarget, "");
+        if (isCurrentRouteThread()) {
+          promptRef.current = "";
+          composerRef.current?.resetCursorState();
+        }
+      }
       return;
     }
 

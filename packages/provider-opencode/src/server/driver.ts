@@ -247,6 +247,11 @@ function selectOpenCodeRuntimeTextGeneration(
         v1: v1.generateTranscriptionPostProcessing(input),
         v2: v2.generateTranscriptionPostProcessing(input),
       }),
+    generateStorefront: (input) =>
+      byOpenCodeRuntime(resolve, {
+        v1: v1.generateStorefront(input),
+        v2: v2.generateStorefront(input),
+      }),
   };
 }
 

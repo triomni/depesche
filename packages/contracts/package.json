@@ -1,6 +1,6 @@
 {
   "name": "@t3tools/contracts",
-  "version": "0.1.21",
+  "version": "0.1.22",
   "private": true,
   "files": [
     "dist"
@@ -38,6 +38,7 @@
     "./guestShare": "./src/guestShare.ts",
     "./guestStream": "./src/guestStream.ts",
     "./customization": "./src/customization.ts",
+    "./websplainer": "./src/websplainer.ts",
     "./homeWidget": "./src/homeWidget.ts",
     "./ipc": "./src/ipc.ts",
     "./issue": "./src/issue.ts",

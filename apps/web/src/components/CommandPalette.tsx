@@ -83,6 +83,7 @@ import {
   MonitorIcon,
   PinIcon,
   PinOffIcon,
+  PackageIcon,
   PlugIcon,
   SquarePenIcon,
   TextSearchIcon,
@@ -2128,6 +2129,17 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+
+  actionItems.push({
+    kind: "action",
+    value: "action:websplainer",
+    searchTerms: ["websplainer", "product", "shop", "order", "configure", "idea", "website", "new"],
+    title: gt`Open Websplainer`,
+    icon: <PackageIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/websplainer" });
+    },
+  });
 
   actionItems.push({
     kind: "action",

@@ -1791,6 +1791,18 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:scheduled-tasks:live",
       tag: WS_METHODS.scheduledTasksSubscribe,
     }),
+    websplainerListLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:websplainer:list",
+      tag: WS_METHODS.websplainerSubscribeList,
+    }),
+    websplainerProductLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:websplainer:product",
+      tag: WS_METHODS.websplainerSubscribeProduct,
+    }),
+    websplainerTrackingLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:websplainer:tracking",
+      tag: WS_METHODS.websplainerSubscribeTracking,
+    }),
     customizationsLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:customizations:live",
       tag: WS_METHODS.customizationsSubscribe,
@@ -2187,6 +2199,36 @@ export function createServerEnvironmentAtoms<R, E>(
     setScheduledTaskEnabled: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:scheduled-task:set-enabled",
       tag: WS_METHODS.scheduledTasksSetEnabled,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    websplainerCreate: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:websplainer:create",
+      tag: WS_METHODS.websplainerCreate,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    websplainerRedesign: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:websplainer:redesign",
+      tag: WS_METHODS.websplainerRedesign,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    websplainerConfigure: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:websplainer:configure",
+      tag: WS_METHODS.websplainerConfigure,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    websplainerOrder: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:websplainer:order",
+      tag: WS_METHODS.websplainerOrder,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    websplainerDelete: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:websplainer:delete",
+      tag: WS_METHODS.websplainerDelete,
       scheduler: configScheduler,
       concurrency: configConcurrency,
     }),

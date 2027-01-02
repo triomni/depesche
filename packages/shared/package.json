@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./websplainer": "./src/websplainer.ts",
+    "./storefrontColor": "./src/storefrontColor.ts",
     "./directoryEntries": "./src/directoryEntries.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": "./src/formatBytes.ts",

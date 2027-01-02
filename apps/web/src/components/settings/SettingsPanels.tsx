@@ -5,6 +5,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { NotificationSettings } from "./NotificationSettings";
 import { TelemetrySettings } from "./TelemetrySettings";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
+import { WebsplainerModelSetting } from "../../depesche/websplainer/WebsplainerModelSetting";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import {
   DEFAULT_RESIZE_IMAGE_ATTACHMENTS,
@@ -2511,6 +2512,7 @@ export function ThreadsSettingsPanel() {
             )
           }
         />
+        {environmentId ? <WebsplainerModelSetting environmentId={environmentId} /> : null}
         <PromptSuggestionsRow />
         <AdvancedSettings
           targetIds={[setting("thread-title-instructions").id, setting("response-streaming").id]}

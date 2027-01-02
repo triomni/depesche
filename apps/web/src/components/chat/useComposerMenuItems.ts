@@ -63,6 +63,9 @@ const COMPOSER_PULL_REQUEST_RESULT_LIMIT = 12;
 // React Compiler will not cache `items` around inline gt`` calls, which re-rendered every row per keypress.
 const MODEL_COMMAND_DESCRIPTION = msg("Switch response model for this thread");
 const SECRET_COMMAND_DESCRIPTION = msg("Add a key or password, kept out of chat");
+const WEBSPLAINER_COMMAND_DESCRIPTION = msg(
+  "See, configure and order a product before it is built",
+);
 const SIDE_COMMAND_DESCRIPTION = msg("Ask a side question in a new side chat");
 const BTW_COMMAND_DESCRIPTION = msg("Same as /side");
 const FORK_COMMAND_DESCRIPTION = msg("Fork from the last response");
@@ -296,6 +299,13 @@ export function useComposerMenuItems({
           command: "wrapped",
           label: "/wrapped",
           description: messages(WRAPPED_COMMAND_DESCRIPTION),
+        },
+        {
+          id: "slash:websplainer",
+          type: "slash-command",
+          command: "websplainer",
+          label: "/websplainer",
+          description: messages(WEBSPLAINER_COMMAND_DESCRIPTION),
         },
         ...(secretAvailable
           ? ([

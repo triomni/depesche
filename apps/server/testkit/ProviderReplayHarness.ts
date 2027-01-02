@@ -140,6 +140,7 @@ export function makeReplayServerConfig(
       attachmentsDir,
       browserArtifactsDir: path.join(stateDir, "browser-artifacts"),
       customizationsDir: path.join(stateDir, "customizations"),
+      websplainerDir: path.join(stateDir, "websplainer"),
       environmentThemesDir,
       logsDir,
       serverLogPath: path.join(logsDir, "server.log"),

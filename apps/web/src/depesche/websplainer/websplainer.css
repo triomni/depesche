@@ -1,0 +1,31 @@
+[data-ws="outline"] path {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ws="outline"] path {
+    animation: ws-draw 900ms calc(var(--i) * 260ms) cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+  /* A finished product comes out of its parcel: the sheet opens from the middle. */
+  [data-ws="unwrap"] {
+    animation: ws-unwrap 900ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+}
+@keyframes ws-draw {
+  from {
+    clip-path: inset(0 100% 100% 0);
+    opacity: 0;
+  }
+  to {
+    clip-path: inset(-2% -2% -2% -2%);
+  }
+}
+@keyframes ws-unwrap {
+  from {
+    clip-path: inset(46% 42% 46% 42% round 1.5rem);
+    transform: scale(0.94);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 1rem);
+  }
+}

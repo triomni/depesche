@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import { TextGenerationError } from "@t3tools/contracts/git";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { Storefront } from "@t3tools/contracts/websplainer";
 import { formatGeneratedBranchName, sanitizeFeatureBranchName } from "@t3tools/shared/git";
 import { extractJsonObject } from "@t3tools/shared/schemaJson";
 
@@ -235,6 +236,21 @@ export function fromRunner(
       });
     });
 
+  const generateStorefront: ProviderTextGeneration["generateStorefront"] = Effect.fn(
+    `${name}.generateStorefront`,
+  )(function* (input) {
+    const request = {
+      operation: "generateStorefront",
+      cwd: input.cwd,
+      prompt: input.prompt,
+      modelSelection: input.modelSelection,
+    } as const;
+    // Without an enforced schema one wrong field would throw the whole page away.
+    return options?.enforcesOutputSchema
+      ? yield* run({ ...request, outputSchema: Storefront })
+      : yield* run({ ...request, outputSchema: Schema.Record(Schema.String, Schema.Json) });
+  });
+
   const generateReviewGuide: ProviderTextGeneration["generateReviewGuide"] = Effect.fn(
     `${name}.generateReviewGuide`,
   )(function* (input) {
@@ -254,5 +270,6 @@ export function fromRunner(
     generateThreadTitle,
     generateReviewGuide,
     generateTranscriptionPostProcessing,
+    generateStorefront,
   } satisfies ProviderTextGeneration;
 }

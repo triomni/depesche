@@ -508,6 +508,18 @@ import {
   CustomizationSetEnabledInput,
 } from "./customization.ts";
 import {
+  WebsplainerConfigureInput,
+  WebsplainerCreateInput,
+  WebsplainerError,
+  WebsplainerList,
+  WebsplainerOrderInput,
+  WebsplainerOrderReceipt,
+  WebsplainerProduct,
+  WebsplainerProductInput,
+  WebsplainerRedesignInput,
+  WebsplainerTracking,
+} from "./websplainer.ts";
+import {
   HomeWidgetApplyEditsInput,
   HomeWidgetApplyEditsResult,
   HomeWidgetDeleteInput,
@@ -733,6 +745,14 @@ export const WS_METHODS = {
   workflowsDeleteDefinition: "workflows.deleteDefinition",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
+  websplainerSubscribeList: "websplainer.subscribeList",
+  websplainerSubscribeProduct: "websplainer.subscribeProduct",
+  websplainerSubscribeTracking: "websplainer.subscribeTracking",
+  websplainerCreate: "websplainer.create",
+  websplainerRedesign: "websplainer.redesign",
+  websplainerConfigure: "websplainer.configure",
+  websplainerOrder: "websplainer.order",
+  websplainerDelete: "websplainer.delete",
   customizationsSubscribe: "customizations.subscribe",
   customizationsSetEnabled: "customizations.setEnabled",
   customizationsDelete: "customizations.delete",
@@ -2741,6 +2761,53 @@ const WsScheduledTasksRotateWebhookTokenRpc = Rpc.make(
   },
 );
 
+const WsWebsplainerSubscribeListRpc = Rpc.make(WS_METHODS.websplainerSubscribeList, {
+  payload: Schema.Struct({}),
+  success: WebsplainerList,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsWebsplainerSubscribeProductRpc = Rpc.make(WS_METHODS.websplainerSubscribeProduct, {
+  payload: WebsplainerProductInput,
+  success: WebsplainerProduct,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsWebsplainerSubscribeTrackingRpc = Rpc.make(WS_METHODS.websplainerSubscribeTracking, {
+  payload: WebsplainerProductInput,
+  success: WebsplainerTracking,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsWebsplainerCreateRpc = Rpc.make(WS_METHODS.websplainerCreate, {
+  payload: WebsplainerCreateInput,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+});
+
+const WsWebsplainerRedesignRpc = Rpc.make(WS_METHODS.websplainerRedesign, {
+  payload: WebsplainerRedesignInput,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+});
+
+const WsWebsplainerConfigureRpc = Rpc.make(WS_METHODS.websplainerConfigure, {
+  payload: WebsplainerConfigureInput,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+});
+
+const WsWebsplainerOrderRpc = Rpc.make(WS_METHODS.websplainerOrder, {
+  payload: WebsplainerOrderInput,
+  success: WebsplainerOrderReceipt,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+});
+
+const WsWebsplainerDeleteRpc = Rpc.make(WS_METHODS.websplainerDelete, {
+  payload: WebsplainerProductInput,
+  error: Schema.Union([WebsplainerError, EnvironmentAuthorizationError]),
+});
+
 const WsCustomizationsSubscribeRpc = Rpc.make(WS_METHODS.customizationsSubscribe, {
   payload: Schema.Struct({}),
   success: CustomizationList,
@@ -2957,6 +3024,14 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
   WsScheduledTasksSubscribeRpc,
+  WsWebsplainerSubscribeListRpc,
+  WsWebsplainerSubscribeProductRpc,
+  WsWebsplainerSubscribeTrackingRpc,
+  WsWebsplainerCreateRpc,
+  WsWebsplainerRedesignRpc,
+  WsWebsplainerConfigureRpc,
+  WsWebsplainerOrderRpc,
+  WsWebsplainerDeleteRpc,
   WsCustomizationsSubscribeRpc,
   WsCustomizationsSetEnabledRpc,
   WsCustomizationsDeleteRpc,

@@ -430,6 +430,9 @@ export function makeManagedProviders(
       )
         ? settings.speechPostProcessingModelSelection
         : null,
+      websplainerModelSelection: allowedSelection(settings, settings.websplainerModelSelection)
+        ? settings.websplainerModelSelection
+        : null,
     };
     cache.set(settings, result);
     return result;
